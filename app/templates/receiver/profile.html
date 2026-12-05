@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Organization Profile & Alerts{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Organization Settings</h5>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="profile">
+          <div class="mb-2"><label class="form-label small fw-semibold">Admin Officer</label><input name="admin_officer_name" class="form-control" value="{{ receiver.admin_officer_name }}"></div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Contact (+91)</label><input name="contact_number" class="form-control" value="{{ receiver.contact_number }}"></div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Address</label><input name="full_address" class="form-control" value="{{ receiver.full_address }}"></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-semibold">Locality</label><input name="locality" class="form-control" value="{{ receiver.locality }}"></div>
+            <div class="col-6"><label class="form-label small fw-semibold">People Served</label><input type="number" name="people_served" class="form-control" value="{{ receiver.people_served }}"></div>
+          </div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Pincode</label><input name="pincode" class="form-control" value="{{ receiver.pincode }}"></div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Preferred Categories</label><input name="preferred_categories" class="form-control" value="{{ receiver.preferred_categories }}"></div>
+          <div class="mb-3"><label class="form-label small fw-semibold">Description</label><textarea name="description" class="form-control" rows="2">{{ receiver.description }}</textarea></div>
+          <div class="d-flex flex-wrap gap-3 mb-3 small">
+            <label><input type="checkbox" name="in_app_enabled" {% if pref.in_app_enabled %}checked{% endif %}> In-App</label>
+            <label><input type="checkbox" name="email_enabled" {% if pref.email_enabled %}checked{% endif %}> Email</label>
+            <label><input type="checkbox" name="sms_enabled" {% if pref.sms_enabled %}checked{% endif %}> SMS</label>
+            <label><input type="checkbox" name="whatsapp_enabled" {% if pref.whatsapp_enabled %}checked{% endif %}> WhatsApp</label>
+          </div>
+          <button class="btn btn-hc-primary btn-sm">Update Organization</button>
+        </form>
+      </div>
+
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Submit Feedback</h5>
+        <form method="POST">
+          {{ review_form.hidden_tag() }}
+          <input type="hidden" name="action" value="review">
+          <div class="mb-2">{{ review_form.rating.label(class="form-label small fw-semibold") }}{{ review_form.rating(class="form-select") }}</div>
+          <div class="mb-3">{{ review_form.comment.label(class="form-label small fw-semibold") }}{{ review_form.comment(class="form-control", rows="2") }}</div>
+          <button class="btn btn-hc-soft btn-sm">Submit Feedback</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Notifications</h5>
+        {% for n in notifications %}
+          <div class="p-2 border-bottom small">
+            <div class="fw-semibold">{{ n.title }}</div>
+            <div class="text-muted">{{ n.message }}</div>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No notifications yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Raise a Support Complaint</h5>
+        <form method="POST">
+          {{ complaint_form.hidden_tag() }}
+          <input type="hidden" name="action" value="complaint">
+          <div class="mb-2">{{ complaint_form.subject.label(class="form-label small fw-semibold") }}{{ complaint_form.subject(class="form-control") }}</div>
+          <div class="mb-2">{{ complaint_form.category.label(class="form-label small fw-semibold") }}{{ complaint_form.category(class="form-select") }}</div>
+          <div class="mb-3">{{ complaint_form.description.label(class="form-label small fw-semibold") }}{{ complaint_form.description(class="form-control", rows="2") }}</div>
+          <button class="btn btn-outline-danger btn-sm">Submit Complaint</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

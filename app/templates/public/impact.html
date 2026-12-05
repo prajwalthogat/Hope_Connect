@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Mysuru Social Impact{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <span class="badge rounded-pill px-3 py-2 mb-2" style="background:rgba(8,126,139,0.1);color:var(--hc-primary);">TRANSPARENT IMPACT</span>
+    <h1 class="fw-bold">Real-Time Social Impact in Mysuru</h1>
+    <p class="text-muted mx-auto" style="max-width:650px;">Every metric below is calculated directly from verified database transactions—never fabricated.</p>
+    {% if stats.showing_demo %}
+      <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+        DEMO ECOSYSTEM METRICS (0 real completed donations yet &bull; {{ stats.real_total_donations }} real active donation(s) posted)
+      </span>
+    {% endif %}
+  </div>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="hc-card hc-stat-card p-4 text-center">
+        <div class="fs-2 fw-bold" style="color:var(--hc-primary);" data-count-target="{{ stats.meals_distributed }}">{{ stats.meals_distributed }}</div>
+        <div class="small text-muted">Estimated Meals Distributed (Completed Food/Celebration)</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="hc-card hc-stat-card p-4 text-center">
+        <div class="fs-2 fw-bold" style="color:var(--hc-secondary);" data-count-target="{{ stats.estimated_food_waste_prevented_kg }}">{{ stats.estimated_food_waste_prevented_kg }}</div>
+        <div class="small text-muted">Estimated Food Waste Prevented (kg, at ~0.4 kg/portion)</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="hc-card hc-stat-card p-4 text-center">
+        <div class="fs-2 fw-bold" style="color:var(--hc-dark);" data-count-target="{{ stats.completed_donations }}">{{ stats.completed_donations }}</div>
+        <div class="small text-muted">Verified Completed Donations</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="hc-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Donations by Category</h5>
+        {% if by_category %}
+          <ul class="list-group list-group-flush">
+            {% for cat, cnt in by_category %}
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span>{{ cat }}</span>
+                <strong>{{ cnt }}</strong>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No donations recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="hc-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Top Mysuru Localities</h5>
+        {% if by_locality %}
+          <ul class="list-group list-group-flush">
+            {% for loc, cnt in by_locality %}
+              <li class="list-group-item d-flex justify-content-between px-0">
+                <span>{{ loc }}</span>
+                <strong>{{ cnt }}</strong>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No locality activity recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

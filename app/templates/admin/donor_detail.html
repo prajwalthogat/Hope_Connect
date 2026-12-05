@@ -1,0 +1,33 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Donor Profile & History{% endblock %}
+{% block admin_body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">{{ donor.display_name }} {% if donor.is_demo %}<span class="hc-demo-badge">DEMO DATA</span>{% endif %}</h2>
+    <p class="small text-muted mb-0">{{ donor.user.email }} &bull; {{ donor.user.phone }} &bull; {{ donor.address }}, {{ donor.locality }}, {{ donor.city }}</p>
+  </div>
+  <a href="{{ url_for('admin.donors') }}" class="btn btn-hc-soft btn-sm">&larr; Back to Donors</a>
+</div>
+<div class="hc-card p-4">
+  <h5 class="fw-bold mb-3">Donation History ({{ donations|length }})</h5>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="small text-muted"><tr><th>Ref</th><th>Category</th><th>Title</th><th>Quantity</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for d in donations %}
+          <tr>
+            <td class="small fw-semibold">{{ d.reference_code }}</td>
+            <td class="small">{{ d.category }}</td>
+            <td class="small">{{ d.title }}</td>
+            <td class="small">{{ d.quantity_value|round(1) }} {{ d.quantity_unit }}</td>
+            <td><span class="hc-status-badge status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span></td>
+            <td class="small">{{ format_ist_date(d.created_at) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted small">No donations made yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

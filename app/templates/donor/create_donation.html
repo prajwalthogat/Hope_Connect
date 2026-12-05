@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Create Donation{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="hc-card p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="fw-bold mb-1">Create a Mysuru Donation</h2>
+            <p class="small text-muted mb-0">Food donations undergo AI-assisted visual screening plus mandatory preparation, expiry &amp; storage review.</p>
+          </div>
+          <a href="{{ url_for('donor.dashboard') }}" class="btn btn-hc-soft btn-sm">&larr; Dashboard</a>
+        </div>
+
+        <datalist id="donorLocalities">
+          {% for loc in localities %}
+            <option value="{{ loc.name }}">{{ loc.name }} ({{ loc.city }})</option>
+          {% endfor %}
+        </datalist>
+
+        <form method="POST" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+          <input type="hidden" name="fulfilled_requirement_id" value="{{ request.args.get('req_id', '') }}">
+          <div class="row g-3">
+            <div class="col-md-4">{{ form.category.label(class="form-label small fw-semibold") }}{{ form.category(class="form-select", id="donationCategorySelect") }}</div>
+            <div class="col-md-8">{{ form.title.label(class="form-label small fw-semibold") }}{{ form.title(class="form-control", placeholder="e.g., Fresh Veg Pulao & Raita / 20 Blankets") }}</div>
+
+            <div class="col-md-4">{{ form.quantity_value.label(class="form-label small fw-semibold") }}{{ form.quantity_value(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.quantity_unit.label(class="form-label small fw-semibold") }}{{ form.quantity_unit(class="form-control", placeholder="portions / kg / sets") }}</div>
+            <div class="col-md-4">{{ form.estimated_portions.label(class="form-label small fw-semibold") }}{{ form.estimated_portions(class="form-control") }}</div>
+
+            <!-- Food Fields -->
+            <div class="col-12 mt-3" id="foodFieldsSection">
+              <div class="p-3 rounded-4 border bg-light">
+                <h6 class="fw-bold mb-3" style="color:var(--hc-primary);">Food Safety &amp; Handling Details</h6>
+                <div class="row g-3">
+                  <div class="col-md-6">{{ form.food_category.label(class="form-label small fw-semibold") }}{{ form.food_category(class="form-control", placeholder="Cooked Meal, Bakery, Produce...") }}</div>
+                  <div class="col-md-6">{{ form.dietary_type.label(class="form-label small fw-semibold") }}{{ form.dietary_type(class="form-select") }}</div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Preparation Date &amp; Time (IST)</label>
+                    <input type="datetime-local" name="prepared_at" class="form-control" value="{{ form.prepared_at.data or '' }}">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Expiry / Recommended Consumption Time (IST)</label>
+                    <input type="datetime-local" name="expires_at" class="form-control" value="{{ form.expires_at.data or '' }}">
+                  </div>
+                  <div class="col-md-6">{{ form.storage_conditions.label(class="form-label small fw-semibold") }}{{ form.storage_conditions(class="form-control", placeholder="Insulated Hot Box / Refrigerated") }}</div>
+                  <div class="col-md-6">{{ form.storage_temperature.label(class="form-label small fw-semibold") }}{{ form.storage_temperature(class="form-control", placeholder="e.g., 65°C Hot / 4°C Chilled") }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clothes / Essentials Fields -->
+            <div class="col-12 mt-3 d-none" id="itemsFieldsSection">
+              <div class="p-3 rounded-4 border bg-light">
+                <h6 class="fw-bold mb-3" style="color:var(--hc-primary);">Clothes / Essentials Details</h6>
+                <div class="row g-3">
+                  <div class="col-md-4">{{ form.clothing_type.label(class="form-label small fw-semibold") }}{{ form.clothing_type(class="form-control", placeholder="Shirts, Blankets, Kits...") }}</div>
+                  <div class="col-md-4">{{ form.clothing_size.label(class="form-label small fw-semibold") }}{{ form.clothing_size(class="form-control", placeholder="Kids / S-M-L / Standard") }}</div>
+                  <div class="col-md-4">{{ form.item_condition.label(class="form-label small fw-semibold") }}{{ form.item_condition(class="form-select") }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Celebration Fields -->
+            <div class="col-12 mt-3 d-none" id="celebrationFieldsSection">
+              <div class="p-3 rounded-4 border bg-light">
+                <h6 class="fw-bold mb-3" style="color:var(--hc-primary);">Celebration / Event Details</h6>
+                <div class="row g-3">
+                  <div class="col-md-6">{{ form.event_name.label(class="form-label small fw-semibold") }}{{ form.event_name(class="form-control", placeholder="Wedding Reception / Anniversary") }}</div>
+                  <div class="col-md-6">{{ form.event_type.label(class="form-label small fw-semibold") }}{{ form.event_type(class="form-control", placeholder="Marriage Hall / Corporate / Festival") }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">{{ form.description.label(class="form-label small fw-semibold") }}{{ form.description(class="form-control", rows="3", placeholder="Ingredients, packaging info, special pickup instructions...") }}</div>
+
+            <div class="col-12">{{ form.pickup_address.label(class="form-label small fw-semibold") }}{{ form.pickup_address(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.city.label(class="form-label small fw-semibold") }}{{ form.city(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.locality.label(class="form-label small fw-semibold") }}{{ form.locality(class="form-control", list="donorLocalities") }}</div>
+            <div class="col-md-4">{{ form.pincode.label(class="form-label small fw-semibold") }}{{ form.pincode(class="form-control") }}</div>
+
+            <div class="col-md-5">{{ form.latitude.label(class="form-label small fw-semibold") }}{{ form.latitude(class="form-control", id="donLat") }}</div>
+            <div class="col-md-5">{{ form.longitude.label(class="form-label small fw-semibold") }}{{ form.longitude(class="form-control", id="donLng") }}</div>
+            <div class="col-md-2 d-flex align-items-end">
+              <button type="button" class="btn btn-hc-soft w-100" onclick="window.detectUserLocation('donLat', 'donLng', 'donGeoStatus')">GPS</button>
+            </div>
+            <div id="donGeoStatus" class="col-12 small text-muted"></div>
+
+            <div class="col-12">
+              {{ form.images.label(class="form-label small fw-semibold") }}
+              {{ form.images(class="form-control", multiple=True) }}
+              <div class="form-text">Upload PNG/JPG/WebP photos (max 5 MB each). Food photos trigger AI visual quality screening.</div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-hc-primary w-100 mt-4 btn-lg">Submit Donation</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const sel = document.getElementById("donationCategorySelect");
+    const foodSec = document.getElementById("foodFieldsSection");
+    const itemsSec = document.getElementById("itemsFieldsSection");
+    const celebSec = document.getElementById("celebrationFieldsSection");
+    const toggle = () => {
+      const v = sel.value;
+      foodSec.classList.toggle("d-none", v !== "Food" && v !== "Celebration");
+      itemsSec.classList.toggle("d-none", v !== "Clothes" && v !== "Essentials");
+      celebSec.classList.toggle("d-none", v !== "Celebration");
+    };
+    sel.addEventListener("change", toggle);
+    toggle();
+  });
+</script>
+{% endblock %}

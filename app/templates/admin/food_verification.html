@@ -1,0 +1,33 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}AI Food Verification{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-2">AI-Assisted Food Quality Screening</h2>
+<p class="small text-muted mb-4">Image screening is advisory only. Always verify preparation time, expiry deadline, and storage conditions before approving food donations.</p>
+<div class="row g-3">
+  {% for a in assessments %}
+    <div class="col-md-6">
+      <div class="hc-card p-4">
+        <div class="d-flex gap-3 mb-3">
+          <img src="{{ url_for('public.serve_public_media', filename=a.image_path) }}" class="rounded-3 border" style="width:96px;height:96px;object-fit:cover;" alt="Food photo">
+          <div>
+            <div class="fw-bold">{{ a.donation.title }} ({{ a.donation.reference_code }})</div>
+            <div class="small">Indicator: <strong>{{ a.classification }}</strong> ({{ a.confidence }}%)</div>
+            <div class="small text-muted">Mode: {{ a.analysis_mode }} &bull; Model: {{ a.model_version }}</div>
+            <div class="small text-muted">Admin Review: <strong>{{ a.admin_decision|title }}</strong></div>
+          </div>
+        </div>
+        <p class="small text-muted mb-3">{{ a.notes }}</p>
+        <form method="POST" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="assessment_id" value="{{ a.id }}">
+          <button name="decision" value="approved" class="btn btn-sm btn-hc-primary">Mark Safe / Approved</button>
+          <button name="decision" value="flagged" class="btn btn-sm btn-outline-warning">Flag</button>
+          <button name="decision" value="rejected" class="btn btn-sm btn-outline-danger">Reject</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12"><div class="hc-card p-4 text-center text-muted small">No food image assessments recorded yet.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

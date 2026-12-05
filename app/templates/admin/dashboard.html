@@ -1,0 +1,163 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Admin Dashboard Overview{% endblock %}
+{% block admin_body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-1">Admin Control Center</h2>
+    <p class="small text-muted mb-0">Live Mysuru &amp; Karnataka ecosystem telemetry from database records.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <form method="POST" action="{{ url_for('admin.manage_demo_data', action='seed') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-hc-soft" type="submit">Load Demo Dataset</button>
+    </form>
+    {% if demo_summary.donations or demo_summary.organizations %}
+      <form method="POST" action="{{ url_for('admin.manage_demo_data', action='clear') }}" onsubmit="return confirm('Purge all DEMO DATA records? Real registrations will remain intact.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Purge Demo Data</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if demo_summary.donations or demo_summary.organizations %}
+  <div class="alert alert-warning rounded-4 border-0 shadow-sm d-flex justify-content-between align-items-center mb-4">
+    <div class="small">
+      <strong>DEMO DATA ACTIVE:</strong> Currently showing {{ demo_summary.organizations }} sample organizations and {{ demo_summary.donations }} sample donations labeled <code>DEMO DATA</code>. Remove all demo records before production launch.
+    </div>
+    <a href="{{ url_for('admin.settings') }}" class="btn btn-sm btn-warning fw-semibold">Manage Demo Data</a>
+  </div>
+{% endif %}
+
+<!-- 9 Live Interactive Statistics Cards -->
+<div class="row g-3 mb-4 gsap-reveal-group">
+  {% set stat_items = [
+    ('Total Registered Donors', metrics.total_donors, 'users', '#087E8B'),
+    ('Total Registered Orphanages', metrics.total_orphanages, 'home', '#0EA5E9'),
+    ('Total Registered NGOs', metrics.total_ngos, 'building-2', '#00BFA6'),
+    ('Total Food Donations', metrics.total_food_donations, 'utensils', '#087E8B'),
+    ('Total Clothes Donations', metrics.total_clothes_donations, 'shirt', '#0284C7'),
+    ('Pending Donation Requests', metrics.pending_requests, 'inbox', '#F59E0B'),
+    ('Completed Donations', metrics.completed_donations, 'check-circle-2', '#10B981'),
+    ('Total Beneficiaries Helped', metrics.total_beneficiaries, 'heart-handshake', '#00BFA6'),
+    ('Total Active Users', metrics.total_active_users, 'activity', '#0EA5E9')
+  ] %}
+  {% for label, val, icon, color in stat_items %}
+    <div class="col-6 col-md-4 col-xl-4 gsap-reveal-item">
+      <div class="hc-card hc-card-hover hc-stat-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="small text-muted fw-medium">{{ label }}</div>
+            <div class="fs-3 fw-bold mt-1" style="color:{{ color }};" data-count-target="{{ val }}">{{ val }}</div>
+          </div>
+          <div class="hc-icon-box"><i data-lucide="{{ icon }}" style="width:20px;height:20px;"></i></div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Interactive Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="hc-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Monthly Donation Statistics</h6>
+      <div style="height:240px;"><canvas id="chartMonthlyDonations"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="hc-card p-4 h-100">
+      <h6 class="fw-bold mb-3">Donation Category Distribution</h6>
+      <div style="height:240px;"><canvas id="chartCategories"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Pending Approvals, Live Updates & Recent Activities -->
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="hc-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Pending Donation Approvals</h6>
+        <a href="{{ url_for('admin.donations', status='Pending') }}" class="small text-decoration-none">View All &rarr;</a>
+      </div>
+      {% for d in pending_donations_list %}
+        <div class="p-2 border-bottom small d-flex justify-content-between align-items-center gap-2">
+          <div>
+            <div class="fw-semibold">{{ d.title }} {% if d.is_demo %}<span class="hc-demo-badge">DEMO</span>{% endif %}</div>
+            <div class="text-muted">{{ d.reference_code }} &bull; {{ d.locality }}</div>
+          </div>
+          <form method="POST" action="{{ url_for('admin.moderate_donation', donation_id=d.id) }}" class="d-flex gap-1">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button name="action" value="approve" class="btn btn-sm btn-hc-primary">Approve</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No pending approvals right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="hc-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Live Donation Updates</h6>
+        <span class="badge bg-success-subtle text-success">Live Feed</span>
+      </div>
+      <div id="liveFeedContainer" class="small">
+        {% for d in recent_donations %}
+          <div class="py-2 border-bottom d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ d.reference_code }}</strong> &bull; {{ d.title[:26] }}
+              {% if d.is_demo %}<span class="hc-demo-badge">DEMO</span>{% endif %}
+            </div>
+            <span class="hc-status-badge status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span>
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No donations yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3">
+    <div class="hc-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Recent Activity</h6>
+        <a href="{{ url_for('admin.audit_logs') }}" class="small text-decoration-none">All &rarr;</a>
+      </div>
+      {% for log in recent_logs[:7] %}
+        <div class="py-2 border-bottom small">
+          <div class="fw-semibold">{{ log.action }}</div>
+          <div class="text-muted" style="font-size:0.72rem;">{{ format_ist_date(log.created_at, include_time=True) }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No activity logs yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    window.loadHopeAnalyticsCharts();
+    setInterval(async () => {
+      try {
+        const res = await fetch("/api/admin/live-feed");
+        if (!res.ok) return;
+        const rows = await res.json();
+        const box = document.getElementById("liveFeedContainer");
+        if (!box || !rows.length) return;
+        box.innerHTML = rows.map(d => `
+          <div class="py-2 border-bottom d-flex justify-content-between align-items-center">
+            <div><strong>${d.reference_code}</strong> &bull; ${d.title.slice(0, 26)} ${d.is_demo ? '<span class="hc-demo-badge">DEMO</span>' : ''}</div>
+            <span class="hc-status-badge status-${d.status.toLowerCase().replace(/ /g, '-')}">${d.status}</span>
+          </div>
+        `).join("");
+      } catch (e) {}
+    }, 15000);
+  });
+</script>
+{% endblock %}

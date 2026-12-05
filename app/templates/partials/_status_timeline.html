@@ -1,0 +1,19 @@
+<div class="hc-timeline">
+  {% for entry in donation.tracking_history %}
+    <div class="hc-timeline-item">
+      <div class="hc-timeline-dot"></div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-semibold text-dark">{{ entry.new_status }}</span>
+        <span class="small text-muted">{{ format_ist_date(entry.created_at, include_time=True) }}</span>
+      </div>
+      {% if entry.remarks %}
+        <p class="small text-muted mb-1 mt-1">{{ entry.remarks }}</p>
+      {% endif %}
+      {% if entry.actor %}
+        <span class="badge bg-light text-secondary border">Updated by {{ entry.actor.full_name }} ({{ entry.actor.role|title }})</span>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="text-muted small mb-0">No tracking history recorded yet.</p>
+  {% endfor %}
+</div>

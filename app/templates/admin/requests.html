@@ -1,0 +1,78 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Donation Requests{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-4">Organization Requirements &amp; Donation Requests</h2>
+
+<div class="hc-card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Organization Requirement Requests (Need Approval)</h5>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="small text-muted"><tr><th>Organization</th><th>Required Item</th><th>Category</th><th>Urgency</th><th>Status</th><th>Decision</th></tr></thead>
+      <tbody>
+        {% for r in org_reqs %}
+          <tr>
+            <td class="small"><strong>{{ r.organization.organization_name if r.organization else (r.receiver.organization_name if r.receiver else '-') }}</strong> {% if r.is_demo %}<span class="hc-demo-badge">DEMO</span>{% endif %}</td>
+            <td class="small fw-semibold">{{ r.quantity_needed|round(1) }} {{ r.unit }} {{ r.item_name }}</td>
+            <td class="small">{{ r.category }}</td>
+            <td class="small">{{ r.urgency }}</td>
+            <td><span class="hc-status-badge status-{{ 'approved' if r.status in ('approved', 'fulfilled') else 'pending' }}">{{ r.status|replace('_', ' ')|title }}</span></td>
+            <td>
+              {% if r.status == 'pending_approval' %}
+                <form method="POST" action="{{ url_for('admin.decide_requirement', req_id=r.id) }}" class="d-flex gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button name="decision" value="approved" class="btn btn-sm btn-hc-primary">Approve</button>
+                  <button name="decision" value="rejected" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              {% else %}
+                <span class="small text-muted">Processed</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted small">No organization requirements submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="hc-card p-4">
+  <h5 class="fw-bold mb-3">Donation Claim Requests</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="small text-muted"><tr><th>Donation</th><th>Organization / Receiver</th><th>Portions</th><th>Message</th><th>Status</th><th>Decision</th></tr></thead>
+      <tbody>
+        {% for req in requests_list %}
+          <tr>
+            <td class="small">
+              <strong>{{ req.donation.reference_code }}</strong> {% if req.is_demo %}<span class="hc-demo-badge">DEMO</span>{% endif %}<br>
+              {{ req.donation.title }}
+            </td>
+            <td class="small">
+              {% if req.organization %}{{ req.organization.organization_name }} ({{ req.organization.locality }})
+              {% elif req.receiver %}{{ req.receiver.organization_name }} ({{ req.receiver.locality }})
+              {% else %}-{% endif %}
+            </td>
+            <td class="small">{{ req.requested_portions or '-' }}</td>
+            <td class="small text-muted">{{ req.message or '-' }}</td>
+            <td><span class="hc-status-badge status-{{ req.status }}">{{ req.status|title }}</span></td>
+            <td>
+              {% if req.status == 'pending' %}
+                <form method="POST" action="{{ url_for('admin.decide_request', req_id=req.id) }}" class="d-flex gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button name="decision" value="accepted" class="btn btn-sm btn-hc-primary">Approve</button>
+                  <button name="decision" value="rejected" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              {% else %}
+                <span class="small text-muted">Reviewed</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted small">No donation requests recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

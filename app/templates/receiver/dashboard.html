@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}Receiver Organization Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5 hc-dashboard-shell">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge rounded-pill px-3 py-1 mb-1" style="background:rgba(8,126,139,0.12);color:var(--hc-primary);">RECEIVER ORGANIZATION HUB</span>
+      <h2 class="fw-bold mb-0">{{ receiver.organization_name }}</h2>
+      <p class="small text-muted mb-0">
+        {{ receiver.organization_type }} &bull; {{ receiver.locality }}, {{ receiver.city }} &bull;
+        <span class="hc-status-badge status-{{ receiver.verification_status }}">{{ receiver.verification_status|title }}</span>
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('receiver.profile') }}" class="btn btn-hc-soft">Profile &amp; Alerts {% if stats.unread_notifs %}<span class="badge bg-danger ms-1">{{ stats.unread_notifs }}</span>{% endif %}</a>
+      <a href="{{ url_for('receiver.browse') }}" class="btn btn-hc-primary">Browse Mysuru Donations</a>
+    </div>
+  </div>
+
+  {% if not receiver.is_verified %}
+    <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4">
+      <strong>Admin Verification Mandatory ({{ receiver.verification_status|title }}):</strong>
+      You can browse live listings in Mysuru right now. Once an administrator reviews your registration document and approves your organization, you can request and claim donations.
+      {% if receiver.rejection_reason %}<div class="mt-1 small">Reason: {{ receiver.rejection_reason }}</div>{% endif %}
+    </div>
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Available Nearby</div><div class="fs-3 fw-bold">{{ stats.available }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Pending Requests</div><div class="fs-3 fw-bold text-warning">{{ stats.requested }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Accepted / Active</div><div class="fs-3 fw-bold" style="color:var(--hc-primary);">{{ stats.accepted }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Completed</div><div class="fs-3 fw-bold text-success">{{ stats.completed }}</div></div></div>
+  </div>
+
+  <!-- Requirements & Contact Donors -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="hc-card p-4 h-100">
+        <h5 class="fw-bold mb-3">Organization Requirements ({{ my_requirements|length }})</h5>
+        <form method="POST" action="{{ url_for('receiver.create_requirement') }}" class="row g-2 mb-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-md-4"><input name="item_name" class="form-control form-control-sm" placeholder="Item (e.g., Rice)" required></div>
+          <div class="col-md-2"><input type="number" step="0.5" name="quantity_needed" class="form-control form-control-sm" placeholder="Qty" value="50" required></div>
+          <div class="col-md-2"><input name="unit" class="form-control form-control-sm" placeholder="kg/sets" value="kg" required></div>
+          <div class="col-md-2"><select name="category" class="form-select form-select-sm"><option>Food</option><option>Clothes</option><option>Essentials</option></select></div>
+          <div class="col-md-2 d-grid"><button class="btn btn-sm btn-hc-primary">Request</button></div>
+        </form>
+        {% for req in my_requirements %}
+          <div class="py-2 border-bottom small d-flex justify-content-between align-items-center">
+            <div><strong>{{ req.quantity_needed|round(1) }} {{ req.unit }} {{ req.item_name }}</strong> ({{ req.category }})</div>
+            <span class="hc-status-badge status-{{ 'approved' if req.status in ('approved', 'fulfilled') else 'pending' }}">{{ req.status|replace('_', ' ')|title }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No requirements posted yet. Add your daily rice, grain, or clothing needs above.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="hc-card p-4 mb-3">
+        <h5 class="fw-bold mb-2">Contact a Donor</h5>
+        <form method="POST" action="{{ url_for('receiver.contact_donor') }}" class="row g-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-12">
+            <select name="donor_id" class="form-select form-select-sm" required>
+              <option value="">Select Donor...</option>
+              {% for don in donors_list %}<option value="{{ don.id }}">{{ don.display_name }} ({{ don.locality }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-12"><input name="message" class="form-control form-control-sm" placeholder="Write a message or thank-you note..." required></div>
+          <div class="col-12"><button class="btn btn-sm btn-hc-soft w-100">Send Platform Message</button></div>
+        </form>
+      </div>
+      <div class="hc-card p-3">
+        <h6 class="fw-bold mb-2">Notifications</h6>
+        {% for n in notifications[:4] %}
+          <div class="py-1 border-bottom small"><strong>{{ n.title }}</strong>: <span class="text-muted">{{ n.message }}</span></div>
+        {% else %}
+          <p class="small text-muted mb-0">No alerts yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Accepted / Active Pickups -->
+  <div class="hc-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Accepted Donations &amp; Pickup Coordination</h5>
+    {% if accepted_donations %}
+      <div class="row g-3">
+        {% for d in accepted_donations %}
+          <div class="col-lg-6">
+            <div class="p-3 rounded-4 border h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>{{ d.title }}</strong>
+                <span class="hc-status-badge status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span>
+              </div>
+              <div class="small text-muted mb-2">{{ d.reference_code }} &bull; {{ d.quantity_value|round(1) }} {{ d.quantity_unit }} &bull; {{ d.locality }}</div>
+              <div class="small bg-light p-2 rounded-3 mb-3">
+                <strong>Pickup Address:</strong> {{ d.pickup_address }}<br>
+                <strong>Donor Contact:</strong> {{ d.donor.display_name }} ({{ d.donor.user.phone }})
+              </div>
+
+              {% if d.qr_verification %}
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <img src="{{ url_for('public.serve_qr_media', filename=d.qr_verification.qr_image_path) }}" width="78" height="78" class="border rounded-3" alt="QR">
+                  <div class="small text-muted">
+                    <div><strong>Handover Reference:</strong> <code>{{ d.reference_code }}</code></div>
+                    <div>QR Preview: <code>{{ d.qr_verification.token_preview }}</code></div>
+                  </div>
+                </div>
+              {% endif %}
+
+              {% if d.status == 'Accepted' %}
+                <form method="POST" action="{{ url_for('receiver.schedule_pickup', donation_id=d.id) }}" class="row g-2 mb-2">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="col-md-6"><input type="datetime-local" name="scheduled_time" class="form-control form-control-sm" required></div>
+                  <div class="col-md-6"><input type="text" name="pickup_notes" class="form-control form-control-sm" placeholder="Vehicle / contact notes"></div>
+                  <div class="col-12"><button class="btn btn-hc-soft btn-sm w-100">Schedule Pickup</button></div>
+                </form>
+              {% endif %}
+
+              <form method="POST" action="{{ url_for('receiver.confirm_delivery', donation_id=d.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-hc-primary btn-sm w-100">Confirm Delivery Received</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="small text-muted mb-0">No active accepted donations. Browse nearby Mysuru donations to claim.</p>
+    {% endif %}
+  </div>
+
+  <!-- Recommended Nearby -->
+  <div class="hc-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">Recommended Nearby Donations</h5>
+      <a href="{{ url_for('receiver.browse') }}" class="small fw-semibold text-decoration-none" style="color:var(--hc-primary);">View Map &amp; Filters &rarr;</a>
+    </div>
+    {% if available_matches %}
+      <div class="row g-3">
+        {% for m in available_matches %}
+          {% set d = m.donation %}
+          <div class="col-md-6">
+            <div class="p-3 rounded-4 border d-flex justify-content-between align-items-center gap-3">
+              <div>
+                <span class="badge bg-light text-dark border mb-1">{{ d.category }}</span>
+                {% if m.distance_km is not none %}<span class="badge bg-info-subtle text-dark mb-1">{{ m.distance_km }} km</span>{% endif %}
+                <div class="fw-semibold">{{ d.title }}</div>
+                <div class="small text-muted">{{ d.quantity_value|round(1) }} {{ d.quantity_unit }} &bull; {{ d.locality }}</div>
+              </div>
+              <div class="d-flex flex-column gap-1">
+                <a href="{{ url_for('public.donation_detail', donation_id=d.id) }}" class="btn btn-sm btn-hc-soft">View</a>
+                {% if receiver.is_verified %}
+                  <form method="POST" action="{{ url_for('receiver.accept_donation', donation_id=d.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-hc-primary w-100">Accept</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="small text-muted mb-0">No matching available donations in Mysuru right now.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

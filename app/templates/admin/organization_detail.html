@@ -1,0 +1,39 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}{{ org.organization_name }}{% endblock %}
+{% block admin_body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">{{ org.organization_name }} {% if org.is_demo %}<span class="hc-demo-badge">DEMO DATA</span>{% endif %}</h2>
+    <p class="small text-muted mb-0">{{ org.organization_type }} &bull; {{ org.contact_person }} ({{ org.phone }}) &bull; {{ org.address }}</p>
+  </div>
+  <a href="{{ url_for('admin.organizations') }}" class="btn btn-hc-soft btn-sm">&larr; Back</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="hc-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Assigned &amp; Received Donations ({{ received|length }})</h5>
+      {% for d in received %}
+        <div class="py-2 border-bottom small d-flex justify-content-between">
+          <div><strong>{{ d.reference_code }}</strong> &bull; {{ d.title }}</div>
+          <span class="hc-status-badge status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No donations assigned yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hc-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Beneficiaries Supported ({{ beneficiaries|length }})</h5>
+      {% for b in beneficiaries %}
+        <div class="py-2 border-bottom small d-flex justify-content-between">
+          <div><strong>{{ b.full_name }}</strong> ({{ b.category }})</div>
+          <span>{{ b.beneficiary_count }} people &bull; {{ b.support_received }}</span>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No beneficiary records linked yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

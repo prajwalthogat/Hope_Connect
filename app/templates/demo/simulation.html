@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Guided Live Simulation Studio{% endblock %}
+
+{% block content %}
+<section class="py-4" style="background:linear-gradient(155deg,#0b1420,#101C2C 60%,#0d2a38);color:#fff;">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <span class="hc-pill-badge mb-1">GUIDED LIVE SIMULATION MODE &bull; REAL BACKEND DATABASE</span>
+        <h2 class="fw-bold mb-0">50 kg Rice Redistribution Journey (Mysuru)</h2>
+      </div>
+      <a href="{{ url_for('demo.hub') }}" class="btn btn-hc-outline btn-sm">Exit Demo</a>
+    </div>
+
+    <!-- Simulation Control Panel -->
+    <div class="hc-stage-card p-3 p-md-4 mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+          <span class="badge bg-info text-dark me-2" id="simStepBadge">Step {{ initial_state.current_step }} / 8</span>
+          <span class="badge rounded-pill" id="simStatusBadge" style="background:rgba(114,230,197,0.2);color:#72E6C5;">{{ initial_state.status|upper }}</span>
+          <h5 class="fw-bold text-white mt-2 mb-0" id="simStepTitle">{{ initial_state.step_info.title }}</h5>
+          <p class="small text-white-50 mb-0" id="simStepDesc">{{ initial_state.step_info.desc }}</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm fw-bold" style="background:#72E6C5;color:#0b1420;" onclick="simControl('start')">Start Simulation</button>
+          <button class="btn btn-sm btn-outline-warning" onclick="simControl('pause')">Pause</button>
+          <button class="btn btn-sm btn-outline-info" onclick="simControl('resume')">Resume</button>
+          <button class="btn btn-sm btn-outline-light" onclick="simControl('prev')">&larr; Prev</button>
+          <button class="btn btn-sm btn-hc-primary" onclick="simControl('next')">Next Step &rarr;</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="simControl('restart')">Restart</button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress rounded-pill" style="height:10px;background:rgba(255,255,255,0.1);">
+        <div id="simProgressBar" class="progress-bar" style="width:{{ (initial_state.current_step / 8 * 100)|int }}%;background:linear-gradient(90deg,#087E8B,#00BFA6,#72E6C5);transition:width 0.4s ease;"></div>
+      </div>
+    </div>
+
+    <!-- 7-Stage Animated Tracking Timeline -->
+    <div class="hc-stage-card p-3">
+      <div class="small text-white-50 fw-semibold mb-2">LIVE DONATION TRACKING PIPELINE</div>
+      <div id="simTimelineRow" class="d-flex flex-wrap justify-content-between gap-2">
+        {% for st in initial_state.timeline %}
+          <div class="px-3 py-2 rounded-3 small fw-semibold {% if st.done %}bg-success text-white{% else %}bg-dark text-white-50 border border-secondary{% endif %}">
+            {{ st.label }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Final Celebration Card (Visible at Step 8) -->
+<section id="simFinaleBanner" class="py-4 {% if initial_state.current_step < 8 %}d-none{% endif %}" style="background:linear-gradient(135deg,#087E8B,#00BFA6);color:#fff;">
+  <div class="container text-center">
+    <h2 class="fw-extrabold mb-2">ONE DONATION. MANY SMILES.</h2>
+    <p class="mb-3 opacity-90">End-to-end Mysuru redistribution completed in the database.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3 mb-4 small fw-bold">
+      <span class="px-3 py-2 rounded-pill bg-white text-dark">1 Donor Participated</span>
+      <span class="px-3 py-2 rounded-pill bg-white text-dark">1 Organization Supported</span>
+      <span class="px-3 py-2 rounded-pill bg-white text-dark">50 kg Food Donated</span>
+      <span class="px-3 py-2 rounded-pill bg-white text-dark">50 Beneficiaries Helped</span>
+      <span class="px-3 py-2 rounded-pill bg-white text-dark">1 Successful Donation</span>
+    </div>
+    <div class="d-flex justify-content-center gap-3">
+      <a href="{{ url_for('demo.hub') }}" class="btn btn-light fw-bold">Explore HopeConnect</a>
+      <button onclick="simControl('restart')" class="btn btn-outline-light fw-bold">Try Another Simulation</button>
+    </div>
+  </div>
+</section>
+
+<!-- Multi-Role Live Dashboard Switcher + Notifications + Activity Log -->
+<section class="py-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="hc-card p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h5 class="fw-bold mb-0">Live Multi-Role Synchronization</h5>
+            <ul class="nav nav-pills gap-1" id="simRoleTabs">
+              <li class="nav-item"><button class="nav-link active btn-sm" onclick="switchSimRole('admin', this)">Admin View</button></li>
+              <li class="nav-item"><button class="nav-link btn-sm" onclick="switchSimRole('donor', this)">Donor View</button></li>
+              <li class="nav-item"><button class="nav-link btn-sm" onclick="switchSimRole('receiver', this)">Receiver View</button></li>
+              <li class="nav-item"><button class="nav-link btn-sm" onclick="switchSimRole('ngo', this)">NGO View</button></li>
+            </ul>
+          </div>
+
+          <div id="simRoleViewport" class="p-4 rounded-4 bg-light border mb-4">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <h6 class="fw-bold mb-2">Live Analytics Deltas &amp; Demo DB Totals</h6>
+          <div class="row g-3" id="simMetricsRow"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="hc-card p-4 mb-4">
+          <h6 class="fw-bold mb-3">Live Notification Popups</h6>
+          <div id="simNotifsBox" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+        <div class="hc-card p-4">
+          <h6 class="fw-bold mb-3">Simulation Activity Log</h6>
+          <div id="simEventsBox" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let simState = {{ initial_state|tojson }};
+  let activeSimRole = "admin";
+  let autoPlayTimer = null;
+
+  function csrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.content : "";
+  }
+
+  function switchSimRole(role, btnEl) {
+    activeSimRole = role;
+    document.querySelectorAll("#simRoleTabs .nav-link").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    renderSimState();
+  }
+
+  async function simControl(action) {
+    const resp = await fetch("/demo/simulation/control", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
+      body: JSON.stringify({ action })
+    });
+    if (resp.ok) {
+      simState = await resp.json();
+      renderSimState();
+      if (simState.status === "running" && simState.current_step < 8) {
+        startAutoTimer();
+      } else {
+        stopAutoTimer();
+      }
+    }
+  }
+
+  function startAutoTimer() {
+    stopAutoTimer();
+    autoPlayTimer = setInterval(async () => {
+      if (simState.status !== "running" || simState.current_step >= 8) {
+        stopAutoTimer();
+        return;
+      }
+      await simControl("next");
+    }, 2600);
+  }
+
+  function stopAutoTimer() {
+    if (autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+    }
+  }
+
+  function renderSimState() {
+    document.getElementById("simStepBadge").textContent = `Step ${simState.current_step} / ${simState.total_steps}`;
+    document.getElementById("simStatusBadge").textContent = simState.status.toUpperCase();
+    document.getElementById("simStepTitle").textContent = simState.step_info.title;
+    document.getElementById("simStepDesc").textContent = simState.step_info.desc;
+    document.getElementById("simProgressBar").style.width = `${(simState.current_step / 8) * 100}%`;
+
+    document.getElementById("simFinaleBanner").classList.toggle("d-none", simState.current_step < 8);
+
+    const tl = document.getElementById("simTimelineRow");
+    tl.innerHTML = simState.timeline.map(st => `
+      <div class="px-3 py-2 rounded-3 small fw-semibold ${st.done ? 'bg-success text-white' : 'bg-dark text-white-50 border border-secondary'}">${st.label}</div>
+    `).join("");
+
+    const rv = simState.role_views[activeSimRole];
+    const vp = document.getElementById("simRoleViewport");
+    if (activeSimRole === "admin") {
+      vp.innerHTML = `
+        <h6 class="fw-bold text-primary mb-2">Administrator Dashboard Live View</h6>
+        <div class="small"><strong>Pending Requests:</strong> ${rv.pending_reqs}</div>
+        <div class="small"><strong>Simulated Donation:</strong> ${rv.latest_donation}</div>
+        <div class="small"><strong>Current Lifecycle Status:</strong> <span class="badge bg-info text-dark">${rv.donation_status}</span></div>
+        <div class="small"><strong>Total Demo Completed Donations:</strong> ${rv.total_completed}</div>
+      `;
+    } else if (activeSimRole === "donor") {
+      vp.innerHTML = `
+        <h6 class="fw-bold text-primary mb-2">Donor Dashboard (${rv.name})</h6>
+        <div class="small"><strong>Approved Requirement Visible:</strong> ${rv.sees_approved_req ? 'Yes – Sneha Care Home needs 50 kg Rice' : 'Not yet approved'}</div>
+        <div class="small"><strong>Contribution:</strong> ${rv.contribution}</div>
+        <div class="small"><strong>Status:</strong> <span class="badge bg-primary">${rv.status}</span></div>
+        <div class="small"><strong>Appreciation Message:</strong> ${rv.appreciation_received ? 'Thank you Rahul! 50 children fed.' : 'Pending completion'}</div>
+      `;
+    } else if (activeSimRole === "receiver") {
+      vp.innerHTML = `
+        <h6 class="fw-bold text-primary mb-2">Receiver Dashboard (${rv.name})</h6>
+        <div class="small"><strong>Requirement Status:</strong> <span class="badge bg-warning text-dark">${rv.requirement_status}</span></div>
+        <div class="small"><strong>Incoming Donation:</strong> ${rv.incoming_donation}</div>
+        <div class="small"><strong>Receipt Confirmed:</strong> ${rv.receipt_confirmed ? 'Confirmed (50 children supported)' : 'Awaiting delivery'}</div>
+      `;
+    } else {
+      vp.innerHTML = `
+        <h6 class="fw-bold text-primary mb-2">NGO Coordination View (${rv.name})</h6>
+        <div class="small"><strong>Active Drive:</strong> ${rv.coordinating_activity}</div>
+        <div class="small"><strong>Impact Report Updated:</strong> ${rv.completion_notified ? 'Completed & Logged (+50 kg food)' : 'Monitoring workflow'}</div>
+      `;
+    }
+
+    const m = simState.metrics || {};
+    const dbTotals = simState.live_db_totals;
+    document.getElementById("simMetricsRow").innerHTML = `
+      <div class="col-6 col-md-3"><div class="p-3 rounded-4 border text-center"><div class="fs-4 fw-bold text-success">+${m.completed_delta || 0}</div><div class="small text-muted">Completed (DB: ${dbTotals.completed_donations})</div></div></div>
+      <div class="col-6 col-md-3"><div class="p-3 rounded-4 border text-center"><div class="fs-4 fw-bold text-primary">+${m.food_kg_delta || 0} kg</div><div class="small text-muted">Food Distributed</div></div></div>
+      <div class="col-6 col-md-3"><div class="p-3 rounded-4 border text-center"><div class="fs-4 fw-bold text-info">+${m.beneficiaries_delta || 0}</div><div class="small text-muted">Beneficiaries (DB: ${dbTotals.beneficiaries})</div></div></div>
+      <div class="col-6 col-md-3"><div class="p-3 rounded-4 border text-center"><div class="fs-4 fw-bold">+${m.connections_delta || 0}</div><div class="small text-muted">Successful Connections</div></div></div>
+    `;
+
+    const nBox = document.getElementById("simNotifsBox");
+    nBox.innerHTML = simState.notifications.length
+      ? simState.notifications.map(n => `<div class="p-2 mb-2 rounded-3 bg-light border small"><strong>[${n.role}]</strong> ${n.message}<div class="text-muted" style="font-size:0.7rem;">${n.time}</div></div>`).join("")
+      : `<p class="small text-muted mb-0">Start the simulation to watch live notifications arrive.</p>`;
+
+    const eBox = document.getElementById("simEventsBox");
+    eBox.innerHTML = simState.events.length
+      ? simState.events.slice().reverse().map(e => `<div class="py-1 border-bottom small"><strong>Step ${e.step} (${e.role}):</strong> ${e.message} <span class="text-muted" style="font-size:0.7rem;">${e.time}</span></div>`).join("")
+      : `<p class="small text-muted mb-0">No simulation events yet.</p>`;
+  }
+
+  document.addEventListener("DOMContentLoaded", renderSimState);
+</script>
+{% endblock %}

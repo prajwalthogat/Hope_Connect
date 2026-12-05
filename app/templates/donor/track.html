@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Track {{ donation.reference_code }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <span class="small text-muted fw-semibold">{{ donation.reference_code }}</span>
+      <h2 class="fw-bold mb-0">{{ donation.title }}</h2>
+    </div>
+    <div class="d-flex gap-2">
+      {% if donation.status == 'Completed' %}
+        <a href="{{ url_for('donor.download_certificate', donation_id=donation.id) }}" class="btn btn-hc-primary">Download PDF Certificate</a>
+      {% endif %}
+      {% if donation.status not in ('Picked Up', 'Delivered', 'Completed', 'Cancelled', 'Expired', 'Rejected') %}
+        <form method="POST" action="{{ url_for('donor.cancel_donation', donation_id=donation.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Cancel this donation?')">Cancel Donation</button>
+        </form>
+      {% endif %}
+      <a href="{{ url_for('donor.dashboard') }}" class="btn btn-hc-soft">&larr; Back</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="hc-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Lifecycle Timeline</h5>
+          <span class="hc-status-badge status-{{ donation.status|lower|replace(' ', '-') }}">{{ donation.status }}</span>
+        </div>
+        {% include 'partials/_status_timeline.html' %}
+      </div>
+
+      {% if donation.food_assessments %}
+        <div class="hc-card p-4">
+          <h5 class="fw-bold mb-2">AI Visual Food Assessment</h5>
+          {% for fa in donation.food_assessments %}
+            <div class="p-3 rounded-3 bg-light border small mb-2">
+              <strong>Classification:</strong> {{ fa.classification }} ({{ fa.confidence }}%)<br>
+              <strong>Mode:</strong> {{ fa.analysis_mode }} ({{ fa.model_version }})<br>
+              <strong>Admin Safety Review:</strong> {{ fa.admin_decision|title }}<br>
+              <span class="text-muted">{{ fa.notes }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+      {% if donation.accepted_receiver %}
+        <div class="hc-card p-4 mb-4">
+          <h5 class="fw-bold mb-2">Accepted Receiver Organization</h5>
+          <div class="fw-semibold">{{ donation.accepted_receiver.organization_name }}</div>
+          <div class="small text-muted">{{ donation.accepted_receiver.organization_type }} &bull; {{ donation.accepted_receiver.locality }}</div>
+          <div class="small mt-2"><strong>Officer:</strong> {{ donation.accepted_receiver.admin_officer_name }}</div>
+          <div class="small"><strong>Contact:</strong> {{ donation.accepted_receiver.contact_number }}</div>
+          {% if donation.pickup_detail %}
+            <hr>
+            <div class="small"><strong>Pickup Scheduled:</strong> {{ format_ist_date(donation.pickup_detail.scheduled_time, include_time=True) }}</div>
+            {% if donation.pickup_detail.volunteer %}
+              <div class="small"><strong>Volunteer:</strong> {{ donation.pickup_detail.volunteer.user.full_name }} ({{ donation.pickup_detail.volunteer.user.phone }})</div>
+            {% endif %}
+          {% endif %}
+          {% if donation.qr_verification %}
+            <hr>
+            <div class="text-center">
+              <div class="small fw-semibold mb-2">Handover Verification QR</div>
+              <img src="{{ url_for('public.serve_qr_media', filename=donation.qr_verification.qr_image_path) }}" alt="Donation QR" class="img-fluid border rounded-3" style="max-width:170px;">
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if suggested_receivers %}
+        <div class="hc-card p-4">
+          <h5 class="fw-bold mb-3">Top Matched Mysuru Organizations</h5>
+          {% for m in suggested_receivers %}
+            <div class="p-2 border-bottom small d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ m.receiver.organization_name }}</strong><br>
+                <span class="text-muted">{{ m.receiver.locality }} &bull; {{ m.distance_km }} km away</span>
+              </div>
+              <span class="badge bg-success-subtle text-success">{{ m.match_score }}% match</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

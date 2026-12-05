@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: hopeconnect
+      MYSQL_USER: hopeconnect_user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me_strong_db_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_root_pass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      FLASK_ENV: production
+      DATABASE_URL: mysql+pymysql://hopeconnect_user:${MYSQL_PASSWORD:-change_me_strong_db_pass}@db:3306/hopeconnect?charset=utf8mb4
+    ports:
+      - "8000:8000"
+    volumes:
+      - hopeconnect_instance:/app/instance
+      - hopeconnect_logs:/app/logs
+
+volumes:
+  mysql_data:
+  hopeconnect_instance:
+  hopeconnect_logs:

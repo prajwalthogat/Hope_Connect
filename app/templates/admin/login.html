@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Admin Portal Login{% endblock %}
+
+{% block content %}
+<section class="hc-hero" style="min-height:82vh;display:flex;align-items:center;">
+  <div class="hc-hero-grid"></div>
+  <div class="hc-orb hc-orb-1"></div>
+  <div class="hc-orb hc-orb-2"></div>
+
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="hc-stage-card p-4 p-md-5 text-white">
+          <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" width="52" height="52" alt="HopeConnect Admin" class="mb-3">
+            <div class="hc-pill-badge mb-2">RESTRICTED ADMIN GATEWAY</div>
+            <h3 class="fw-bold mb-1">Admin Control Center</h3>
+            <p class="small text-white-50 mb-0">Authorized HopeConnect Mysuru Administrators Only</p>
+          </div>
+
+          {% if demo_admin_exists %}
+            <div class="p-3 rounded-4 mb-4 small" style="background:rgba(114,230,197,0.12);border:1px solid rgba(114,230,197,0.3);">
+              <div class="fw-bold text-info mb-1">Demo Admin Credentials (Development Only)</div>
+              <div>Email: <code>admin@hopeconnect.in</code></div>
+              <div>Password: <code>Admin@123</code></div>
+            </div>
+          {% endif %}
+
+          <form method="POST" action="{{ url_for('admin.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-white-50">Administrator Email</label>
+              <input type="email" name="email" class="form-control bg-dark text-white border-secondary" placeholder="admin@hopeconnect.in" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-white-50">Password</label>
+              <input type="password" name="password" class="form-control bg-dark text-white border-secondary" placeholder="••••••••" required>
+            </div>
+            <div class="form-check mb-4">
+              <input type="checkbox" name="remember_me" class="form-check-input" id="adminRemember">
+              <label class="form-check-label small text-white-50" for="adminRemember">Keep admin session active</label>
+            </div>
+            <button type="submit" class="btn btn-hc-primary w-100 btn-lg">Access Admin Dashboard</button>
+          </form>
+
+          <div class="text-center mt-4 small text-white-50">
+            Standard User? <a href="{{ url_for('auth.login') }}" class="text-info text-decoration-none">Go to Member Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

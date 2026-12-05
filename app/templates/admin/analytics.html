@@ -1,0 +1,15 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Analytics{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-4">Live Mysuru Analytics (Chart.js)</h2>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Monthly Donations</h6><div style="height:260px;"><canvas id="chartMonthlyDonations"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Donation Categories</h6><div style="height:260px;"><canvas id="chartCategories"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Donations by Mysuru Locality</h6><div style="height:260px;"><canvas id="chartLocalities"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Monthly Registrations</h6><div style="height:260px;"><canvas id="chartRegistrations"></canvas></div></div></div>
+  <div class="col-lg-12"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Completion &amp; Lifecycle Status Breakdown</h6><div style="height:260px;"><canvas id="chartStatuses"></canvas></div></div></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>document.addEventListener("DOMContentLoaded", () => window.loadHopeAnalyticsCharts());</script>
+{% endblock %}

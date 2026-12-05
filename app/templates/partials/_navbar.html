@@ -1,0 +1,82 @@
+<nav class="navbar navbar-expand-lg sticky-top hc-navbar">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ url_for('public.index') }}">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="HopeConnect Logo" width="38" height="38">
+      <div class="d-flex flex-column lh-1">
+        <span style="color: var(--hc-dark); font-size: 1.12rem; letter-spacing: -0.02em;">{{ t('brand', 'HopeConnect') }}</span>
+        <span style="color: var(--hc-primary); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;">MYSURU</span>
+      </div>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#hcMainNav" aria-controls="hcMainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <i data-lucide="menu"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="hcMainNav">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'public.index' %}active{% endif %}" href="{{ url_for('public.index') }}">{{ t('nav_home') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'public.about' %}active{% endif %}" href="{{ url_for('public.about') }}">{{ t('nav_about') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'public.how_it_works' %}active{% endif %}" href="{{ url_for('public.how_it_works') }}">{{ t('nav_how_it_works') }}</a></li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('donor.create_donation') if current_user.is_authenticated and current_user.role == 'donor' else url_for('auth.register', role='donor') }}">
+            {{ t('nav_donate') }}
+          </a>
+        </li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'public.find_donations' %}active{% endif %}" href="{{ url_for('public.find_donations') }}">{{ t('nav_find_donations') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'public.impact' %}active{% endif %}" href="{{ url_for('public.impact') }}">{{ t('nav_impact') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'demo' %}active{% endif %} fw-semibold" style="color:var(--hc-primary);" href="{{ url_for('demo.hub') }}">Explore Live Demo</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'public.contact' %}active{% endif %}" href="{{ url_for('public.contact') }}">{{ t('nav_contact') }}</a></li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if current_user.is_authenticated and current_user.is_demo %}
+          <div class="dropdown">
+            <button class="btn btn-sm btn-warning fw-bold dropdown-toggle d-flex align-items-center gap-1 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span>DEMO ACCOUNT</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+              <li class="dropdown-header small">Switch Demo Role</li>
+              <li><a class="dropdown-item" href="{{ url_for('demo.demo_login', role_key='admin') }}">Administrator (admin@hopeconnect.in)</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('demo.demo_login', role_key='donor') }}">Donor (Rahul Sharma)</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('demo.demo_login', role_key='receiver') }}">Receiver (Sneha Children's Care Home)</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('demo.demo_login', role_key='ngo') }}">NGO (Helping Hands Foundation)</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('demo.demo_login', role_key='volunteer') }}">Volunteer (Raghavendra M)</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-primary fw-semibold" href="{{ url_for('demo.simulation') }}">Open Guided Live Simulation</a></li>
+            </ul>
+          </div>
+        {% endif %}
+        <!-- Language Switcher (EN / KN / HI) -->
+        <div class="dropdown">
+          <button class="btn btn-sm btn-hc-soft dropdown-toggle d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i data-lucide="globe" style="width:15px;height:15px;"></i>
+            <span>{{ current_lang|upper }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+            <li><a class="dropdown-item {% if current_lang == 'en' %}active{% endif %}" href="{{ url_for('public.set_language', lang_code='en') }}">English (Default)</a></li>
+            <li><a class="dropdown-item {% if current_lang == 'kn' %}active{% endif %}" href="{{ url_for('public.set_language', lang_code='kn') }}">ಕನ್ನಡ (Kannada)</a></li>
+            <li><a class="dropdown-item {% if current_lang == 'hi' %}active{% endif %}" href="{{ url_for('public.set_language', lang_code='hi') }}">हिन्दी (Hindi)</a></li>
+          </ul>
+        </div>
+
+        {% if current_user.is_authenticated %}
+          {% set dash_ep = current_user.role + '.dashboard' %}
+          <a href="{{ url_for(dash_ep) }}" class="btn btn-sm btn-hc-primary d-flex align-items-center gap-1 position-relative">
+            <i data-lucide="layout-dashboard" style="width:15px;height:15px;"></i>
+            <span>{{ t('nav_dashboard') }}</span>
+            {% if unread_notifications_count > 0 %}
+              <span class="badge rounded-pill bg-danger ms-1">{{ unread_notifications_count }}</span>
+            {% endif %}
+          </a>
+          <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3">{{ t('nav_logout') }}</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-hc-soft">{{ t('nav_login') }}</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-hc-primary">{{ t('nav_register') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Verify Certificate{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="hc-card p-4 p-md-5 mb-4">
+        <h3 class="fw-bold mb-2 text-center">Verify HopeConnect Impact Certificate</h3>
+        <p class="small text-muted text-center mb-3">Enter the verification code printed on any HopeConnect PDF certificate (e.g., <code>MYS-...</code>).</p>
+        <form method="POST" action="{{ url_for('public.verify_lookup') }}" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input name="code" value="{{ code }}" class="form-control" placeholder="Enter Verification Code (MYS-XXXXXXXX-XXXXXX)" required>
+          <button class="btn btn-hc-primary">Verify</button>
+        </form>
+      </div>
+
+      {% if code %}
+        <div class="hc-card p-5 text-center">
+          {% if certificate %}
+            <div class="hc-icon-box mx-auto mb-3"><i data-lucide="badge-check" style="width:28px;height:28px;"></i></div>
+            <h2 class="fw-bold text-success mb-2">Verified HopeConnect Certificate</h2>
+            <p class="text-muted small mb-4">Verification Code: <strong>{{ certificate.verification_code }}</strong></p>
+            <div class="text-start bg-light p-4 rounded-4 border small">
+              <div><strong>Certificate Number:</strong> {{ certificate.certificate_number }}</div>
+              <div><strong>Donor:</strong> {{ certificate.donor.display_name }}</div>
+              <div><strong>Donation:</strong> {{ certificate.donation.title }} ({{ certificate.donation.reference_code }})</div>
+              <div><strong>Category:</strong> {{ certificate.donation.category }}</div>
+              <div><strong>Receiver Organization:</strong> {{ certificate.receiver.organization_name if certificate.receiver else 'Verified Mysuru Organization' }}</div>
+              <div><strong>Issued On:</strong> {{ format_ist_date(certificate.issued_at) }}</div>
+            </div>
+          {% else %}
+            <h3 class="fw-bold text-danger mb-2">Certificate Not Found</h3>
+            <p class="text-muted small mb-0">No certificate matches verification code <code>{{ code }}</code>.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

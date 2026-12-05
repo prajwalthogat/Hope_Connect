@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hc-admin-wrapper">
+  <!-- Collapsible Futuristic Sidebar -->
+  <aside id="hcAdminSidebar" class="hc-admin-sidebar">
+    <div class="d-flex align-items-center justify-content-between mb-3 px-2">
+      <div class="hc-side-header-text">
+        <div class="small text-uppercase fw-bold" style="color:var(--hc-accent);letter-spacing:0.08em;">HopeConnect</div>
+        <div class="small text-white-50" style="font-size:0.72rem;">Admin SaaS Console</div>
+      </div>
+      <button type="button" id="hcSidebarCollapseBtn" class="btn btn-sm btn-outline-light border-0 d-none d-lg-inline-flex" title="Collapse Sidebar">
+        <i data-lucide="panel-left-close" style="width:18px;height:18px;"></i>
+      </button>
+    </div>
+
+    <nav class="nav flex-column gap-1 flex-grow-1">
+      <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="layout-dashboard" style="width:17px;height:17px;"></i><span class="hc-side-label">Dashboard</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint in ('admin.donors', 'admin.donor_detail') %}active{% endif %}" href="{{ url_for('admin.donors') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="users" style="width:17px;height:17px;"></i><span class="hc-side-label">Donor Management</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint in ('admin.organizations', 'admin.organization_detail') %}active{% endif %}" href="{{ url_for('admin.organizations') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="building-2" style="width:17px;height:17px;"></i><span class="hc-side-label">Orphanages &amp; NGOs</span></span>
+        {% if counts.pending_orgs %}<span class="badge bg-warning text-dark hc-side-badge">{{ counts.pending_orgs }}</span>{% endif %}
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.receivers' %}active{% endif %}" href="{{ url_for('admin.receivers') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="shield-check" style="width:17px;height:17px;"></i><span class="hc-side-label">Receiver Management</span></span>
+        {% if counts.pending_receivers %}<span class="badge bg-warning text-dark hc-side-badge">{{ counts.pending_receivers }}</span>{% endif %}
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.donations' %}active{% endif %}" href="{{ url_for('admin.donations') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="package" style="width:17px;height:17px;"></i><span class="hc-side-label">Donation Management</span></span>
+        {% if counts.pending_donations %}<span class="badge bg-info text-dark hc-side-badge">{{ counts.pending_donations }}</span>{% endif %}
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.food_donations' %}active{% endif %}" href="{{ url_for('admin.food_donations') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="utensils" style="width:17px;height:17px;"></i><span class="hc-side-label">Food Donations</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.clothes_donations' %}active{% endif %}" href="{{ url_for('admin.clothes_donations') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="shirt" style="width:17px;height:17px;"></i><span class="hc-side-label">Clothes Donations</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.celebration_donations' %}active{% endif %}" href="{{ url_for('admin.celebration_donations') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="party-popper" style="width:17px;height:17px;"></i><span class="hc-side-label">Celebration Donations</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.donation_requests' %}active{% endif %}" href="{{ url_for('admin.donation_requests') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="inbox" style="width:17px;height:17px;"></i><span class="hc-side-label">Donation Requests</span></span>
+        {% if counts.pending_requests %}<span class="badge bg-warning text-dark hc-side-badge">{{ counts.pending_requests }}</span>{% endif %}
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.beneficiaries' %}active{% endif %}" href="{{ url_for('admin.beneficiaries') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="heart-handshake" style="width:17px;height:17px;"></i><span class="hc-side-label">Beneficiaries</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint in ('admin.reports', 'admin.analytics') %}active{% endif %}" href="{{ url_for('admin.reports') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="bar-chart-3" style="width:17px;height:17px;"></i><span class="hc-side-label">Reports &amp; Analytics</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.notifications' %}active{% endif %}" href="{{ url_for('admin.notifications') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="bell" style="width:17px;height:17px;"></i><span class="hc-side-label">Notifications</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.profile' %}active{% endif %}" href="{{ url_for('admin.profile') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="user-cog" style="width:17px;height:17px;"></i><span class="hc-side-label">Admin Profile</span></span>
+      </a>
+      <a class="nav-link {% if request.endpoint in ('admin.settings', 'admin.localities', 'admin.audit_logs', 'admin.food_verification', 'admin.pickups', 'admin.complaints', 'admin.volunteers') %}active{% endif %}" href="{{ url_for('admin.settings') }}">
+        <span class="d-flex align-items-center gap-2"><i data-lucide="settings" style="width:17px;height:17px;"></i><span class="hc-side-label">Settings</span></span>
+      </a>
+
+      <form method="POST" action="{{ url_for('auth.logout') }}" class="mt-2 pt-2 border-top border-secondary border-opacity-25">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="nav-link w-100 text-start border-0 bg-transparent text-danger">
+          <span class="d-flex align-items-center gap-2"><i data-lucide="log-out" style="width:17px;height:17px;"></i><span class="hc-side-label">Logout</span></span>
+        </button>
+      </form>
+    </nav>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="hc-admin-main">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" id="hcSidebarMobileBtn" class="btn btn-sm btn-hc-soft d-lg-none">
+          <i data-lucide="menu" style="width:18px;height:18px;"></i> Menu
+        </button>
+        <div class="d-flex flex-wrap gap-1 small">
+          <a href="{{ url_for('admin.food_verification') }}" class="btn btn-sm btn-hc-soft">AI Food Review ({{ counts.pending_food_reviews }})</a>
+          <a href="{{ url_for('admin.pickups') }}" class="btn btn-sm btn-hc-soft">Pickups</a>
+          <a href="{{ url_for('admin.volunteers') }}" class="btn btn-sm btn-hc-soft">Volunteers</a>
+          <a href="{{ url_for('admin.localities') }}" class="btn btn-sm btn-hc-soft">Localities</a>
+          <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-hc-soft">Complaints ({{ counts.open_complaints }})</a>
+          <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-sm btn-hc-soft">Activity Logs</a>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" id="hcThemeToggle" class="btn btn-sm btn-hc-soft d-inline-flex align-items-center gap-1" title="Toggle Dark/Light Mode">
+          <i data-lucide="sun-moon" style="width:16px;height:16px;"></i>
+          <span>Dark / Light</span>
+        </button>
+      </div>
+    </div>
+
+    {% block admin_body %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

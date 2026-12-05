@@ -1,0 +1,62 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Complaints & Testimonials{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-4">Complaints &amp; Community Testimonials</h2>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="hc-card p-4">
+      <h5 class="fw-bold mb-3">Support Complaints</h5>
+      {% for c in complaints %}
+        <div class="p-3 rounded-4 border mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong>{{ c.subject }}</strong>
+            <span class="badge bg-light text-dark border">{{ c.status|title }}</span>
+          </div>
+          <div class="small text-muted mb-2">{{ c.user.full_name }} ({{ c.category }}) &bull; {{ format_ist_date(c.created_at, include_time=True) }}</div>
+          <p class="small mb-2">{{ c.description }}</p>
+          <form method="POST" class="row g-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="respond_complaint">
+            <input type="hidden" name="complaint_id" value="{{ c.id }}">
+            <div class="col-md-4">
+              <select name="status" class="form-select form-select-sm">
+                {% for st in ['open', 'in_progress', 'resolved', 'closed'] %}
+                  <option value="{{ st }}" {% if c.status == st %}selected{% endif %}>{{ st|title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6"><input name="admin_response" class="form-control form-control-sm" value="{{ c.admin_response or '' }}" placeholder="Admin resolution note..."></div>
+            <div class="col-md-2 d-grid"><button class="btn btn-sm btn-hc-primary">Save</button></div>
+          </form>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No complaints submitted.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="hc-card p-4">
+      <h5 class="fw-bold mb-3">Approve Public Testimonials</h5>
+      {% for r in reviews %}
+        <div class="p-3 rounded-4 border mb-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <strong class="small">{{ r.user.full_name }} ({{ r.rating }}/5)</strong>
+            <form method="POST">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="toggle_testimonial">
+              <input type="hidden" name="review_id" value="{{ r.id }}">
+              <button class="btn btn-sm {% if r.is_approved_testimonial %}btn-success{% else %}btn-outline-secondary{% endif %}">
+                {{ 'Approved' if r.is_approved_testimonial else 'Approve' }}
+              </button>
+            </form>
+          </div>
+          <p class="small text-muted mb-0 mt-1">"{{ r.comment }}"</p>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No user reviews submitted yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

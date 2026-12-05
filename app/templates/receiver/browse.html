@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Browse Donations - Receiver{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Browse Mysuru Donations</h2>
+      <p class="small text-muted mb-0">Sorted by distance from {{ receiver.locality }}, {{ receiver.city }}</p>
+    </div>
+    <a href="{{ url_for('receiver.dashboard') }}" class="btn btn-hc-soft btn-sm">&larr; Dashboard</a>
+  </div>
+
+  <form method="GET" class="hc-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label small fw-semibold">Keyword</label><input name="q" value="{{ filters.q }}" class="form-control form-control-sm"></div>
+      <div class="col-md-2"><label class="form-label small fw-semibold">Locality</label><input name="locality" value="{{ filters.locality }}" class="form-control form-control-sm" list="rxLocalities"></div>
+      <div class="col-md-2"><label class="form-label small fw-semibold">Category</label>
+        <select name="category" class="form-select form-select-sm">
+          {% for cat in ['All', 'Food', 'Clothes', 'Essentials', 'Celebration'] %}
+            <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2"><label class="form-label small fw-semibold">Max Radius (km)</label><input type="number" step="0.5" name="radius_km" value="{{ filters.radius_km }}" class="form-control form-control-sm"></div>
+      <div class="col-md-2"><label class="form-label small fw-semibold">Min Quantity</label><input type="number" step="0.5" name="min_qty" value="{{ filters.min_qty }}" class="form-control form-control-sm"></div>
+      <div class="col-md-1 d-grid"><button class="btn btn-hc-primary btn-sm">Filter</button></div>
+    </div>
+    <datalist id="rxLocalities">{% for loc in localities %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}</datalist>
+  </form>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="hc-card p-2"><div id="rxBrowseMap" class="hc-map-box"></div></div>
+    </div>
+    <div class="col-lg-7">
+      {% for m in matches %}
+        {% set d = m.donation %}
+        <div class="hc-card p-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div><span class="badge bg-light text-dark border">{{ d.category }}</span> {% if m.distance_km is not none %}<span class="badge bg-info-subtle text-dark">{{ m.distance_km }} km</span>{% endif %}</div>
+            <span class="small text-muted">{{ d.reference_code }}</span>
+          </div>
+          <h5 class="fw-bold">{{ d.title }}</h5>
+          <p class="small text-muted mb-3">{{ d.quantity_value|round(1) }} {{ d.quantity_unit }} &bull; {{ d.locality }}</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('public.donation_detail', donation_id=d.id) }}" class="btn btn-hc-soft btn-sm">Details</a>
+            {% if receiver.is_verified %}
+              <form method="POST" action="{{ url_for('receiver.accept_donation', donation_id=d.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-hc-primary btn-sm">Accept</button>
+              </form>
+              <form method="POST" action="{{ url_for('receiver.request_donation', donation_id=d.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-secondary btn-sm">Request</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <div class="hc-card p-4 text-center text-muted small">No donations match your current filters.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const donations = [
+      {% for item in matches %}
+        { id: {{ item.donation.id }}, title: {{ item.donation.title|tojson }}, category: {{ item.donation.category|tojson }}, quantity: {{ (item.donation.quantity_value|string + ' ' + item.donation.quantity_unit)|tojson }}, locality: {{ item.donation.locality|tojson }}, distance_km: {{ item.distance_km if item.distance_km is not none else 'null' }}, latitude: {{ item.latitude }}, longitude: {{ item.longitude }} }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+    window.initMysuruMap("rxBrowseMap", { donations: donations, centerLat: {{ receiver.latitude or 12.2958 }}, centerLng: {{ receiver.longitude or 76.6394 }}, zoom: 12 });
+  });
+</script>
+{% endblock %}

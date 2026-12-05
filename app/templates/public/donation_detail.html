@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}{{ donation.title }} - Donation Details{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="hc-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div>
+            <span class="badge rounded-pill me-1" style="background:rgba(8,126,139,0.12);color:var(--hc-primary);">{{ donation.category }}</span>
+            <span class="hc-status-badge status-{{ donation.status|lower|replace(' ', '-') }}">{{ donation.status }}</span>
+          </div>
+          <span class="small text-muted fw-semibold">{{ donation.reference_code }}</span>
+        </div>
+
+        <h2 class="fw-bold mb-2">{{ donation.title }}</h2>
+        <p class="text-muted">{{ donation.description or 'No additional description provided.' }}</p>
+
+        {% if donation.images %}
+          <div class="row g-3 mb-4">
+            {% for img in donation.images %}
+              <div class="col-sm-4">
+                <img src="{{ url_for('public.serve_public_media', filename=img.file_path) }}" class="img-fluid rounded-4 border" alt="Donation photo" style="height:170px;width:100%;object-fit:cover;">
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="row g-3 small">
+          <div class="col-sm-6"><strong>Quantity:</strong> {{ donation.quantity_value|round(1) }} {{ donation.quantity_unit }} ({{ donation.estimated_portions }} est. portions)</div>
+          <div class="col-sm-6"><strong>Locality:</strong> {{ donation.locality }}, {{ donation.city }} ({{ donation.pincode }})</div>
+          {% if donation.category in ('Food', 'Celebration') %}
+            <div class="col-sm-6"><strong>Dietary:</strong> {{ donation.dietary_type or 'N/A' }}</div>
+            <div class="col-sm-6"><strong>Storage:</strong> {{ donation.storage_conditions or 'Standard' }} {{ donation.storage_temperature or '' }}</div>
+            <div class="col-sm-6"><strong>Prepared:</strong> {{ format_ist_date(donation.prepared_at, include_time=True) }}</div>
+            <div class="col-sm-6"><strong>Consume / Collect Before:</strong> {{ format_ist_date(donation.expires_at, include_time=True) }}</div>
+          {% endif %}
+          {% if can_view_private %}
+            <div class="col-12 mt-3 p-3 rounded-3 bg-light border">
+              <strong class="text-dark">Verified Pickup Address (Private):</strong><br>
+              <span>{{ donation.pickup_address }}</span>
+            </div>
+          {% else %}
+            <div class="col-12 mt-2">
+              <span class="small text-muted"><i data-lucide="lock" style="width:14px;height:14px;"></i> Exact street address is protected and visible only to the verified accepting organization &amp; assigned volunteer.</span>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if donation.food_assessments %}
+          <div class="mt-4 p-3 rounded-4 border" style="background:rgba(8,126,139,0.05);">
+            <h6 class="fw-bold mb-1">AI-Assisted Food Quality Screening</h6>
+            {% set fa = donation.food_assessments[-1] %}
+            <div class="small">
+              <strong>Indicator:</strong> {{ fa.classification }} ({{ fa.confidence }}% confidence &bull; Mode: {{ fa.analysis_mode }})<br>
+              <span class="text-muted">{{ fa.notes }}</span>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Live Tracking Timeline</h5>
+        {% include 'partials/_status_timeline.html' %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Actions</h5>
+        {% if current_user.is_authenticated and current_user.role == 'receiver' %}
+          {% if current_user.receiver_profile.is_verified and donation.status in ('Approved', 'Available', 'Requested') and not donation.accepted_receiver_id %}
+            <form method="POST" action="{{ url_for('receiver.accept_donation', donation_id=donation.id) }}" class="mb-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-hc-primary w-100">Accept Donation Now</button>
+            </form>
+            <form method="POST" action="{{ url_for('receiver.request_donation', donation_id=donation.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="text" name="message" class="form-control form-control-sm mb-2" placeholder="Optional message to donor...">
+              <button type="submit" class="btn btn-hc-soft w-100">Send Request</button>
+            </form>
+          {% elif not current_user.receiver_profile.is_verified %}
+            <div class="alert alert-warning small mb-0">Admin verification of your organization is pending before claiming donations.</div>
+          {% else %}
+            <p class="small text-muted mb-0">This donation is currently <strong>{{ donation.status }}</strong>.</p>
+          {% endif %}
+        {% elif not current_user.is_authenticated %}
+          <p class="small text-muted">Verified Mysuru NGOs and trusts can sign in to request or accept this donation.</p>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-hc-primary w-100">Sign In to Participate</a>
+        {% else %}
+          <p class="small text-muted mb-0">Signed in as <strong>{{ current_user.role|title }}</strong>.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

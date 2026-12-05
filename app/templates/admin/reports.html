@@ -1,0 +1,42 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-4">Reports &amp; Live Analytics</h2>
+
+<!-- Downloadable Reports Grid (CSV & PDF) -->
+<div class="row g-3 mb-5">
+  {% set report_cards = [
+    ('donors', 'Donor Registration Reports', 'All registered donors, contact details, ID verification status & registration dates.'),
+    ('organizations', 'Organization Registration Reports', 'Orphanages, old-age homes, NGOs, charitable trusts & beneficiary counts.'),
+    ('monthly_donations', 'Monthly Donation Reports', 'Month-by-month donation volume, completion counts, and portions.'),
+    ('food_distribution', 'Food Distribution Reports', 'Food & celebration surplus items, assigned organizations, and delivery statuses.'),
+    ('beneficiaries', 'Beneficiary Reports', 'Assisted children, elders, and families across Mysuru & Karnataka.'),
+    ('pending_donations', 'Pending Donation Reports', 'Donations currently awaiting approval, assignment, or scheduling.')
+  ] %}
+  {% for rtype, rtitle, rdesc in report_cards %}
+    <div class="col-md-6 col-lg-4">
+      <div class="hc-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <h6 class="fw-bold mb-1">{{ rtitle }}</h6>
+          <p class="small text-muted mb-3">{{ rdesc }}</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('admin.download_report', report_type=rtype, fmt='csv') }}" class="btn btn-sm btn-hc-soft flex-fill">Export CSV</a>
+          <a href="{{ url_for('admin.download_report', report_type=rtype, fmt='pdf') }}" class="btn btn-sm btn-hc-primary flex-fill">Export PDF</a>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Live Chart.js Visualizations -->
+<div class="row g-4">
+  <div class="col-lg-6"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Monthly Donations</h6><div style="height:250px;"><canvas id="chartMonthlyDonations"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Donation Categories</h6><div style="height:250px;"><canvas id="chartCategories"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Donations by Locality</h6><div style="height:250px;"><canvas id="chartLocalities"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="hc-card p-4"><h6 class="fw-bold mb-3">Monthly Registrations</h6><div style="height:250px;"><canvas id="chartRegistrations"></canvas></div></div></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>document.addEventListener("DOMContentLoaded", () => window.loadHopeAnalyticsCharts());</script>
+{% endblock %}

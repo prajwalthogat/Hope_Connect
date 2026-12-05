@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Register - HopeConnect Mysuru{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="hc-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <span class="badge rounded-pill px-3 py-2 mb-2" style="background:rgba(8,126,139,0.1);color:var(--hc-primary);">MYSURU ONBOARDING</span>
+          <h2 class="fw-bold mb-1">Join HopeConnect Mysuru</h2>
+          <p class="small text-muted">Choose your role to participate in food &amp; essentials redistribution across Mysuru.</p>
+        </div>
+
+        <ul class="nav nav-pills nav-fill gap-2 mb-4 p-1 bg-light rounded-4" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link rounded-3 {% if active_tab == 'donor' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#tab-donor" type="button">Donor</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link rounded-3 {% if active_tab == 'receiver' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#tab-receiver" type="button">Receiver (NGO / Trust)</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link rounded-3 {% if active_tab == 'volunteer' %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#tab-volunteer" type="button">Volunteer</button>
+          </li>
+        </ul>
+
+        <datalist id="regLocalities">
+          {% for loc in localities %}
+            <option value="{{ loc.name }}">{{ loc.name }} ({{ loc.city }})</option>
+          {% endfor %}
+        </datalist>
+
+        <div class="tab-content">
+          <!-- DONOR FORM -->
+          <div class="tab-pane fade {% if active_tab == 'donor' %}show active{% endif %}" id="tab-donor">
+            <form method="POST" novalidate>
+              {{ donor_form.hidden_tag() }}
+              <input type="hidden" name="account_role" value="donor">
+              <div class="row g-3">
+                <div class="col-md-6">{{ donor_form.full_name.label(class="form-label small fw-semibold") }}{{ donor_form.full_name(class="form-control") }}{% for e in donor_form.full_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ donor_form.donor_type.label(class="form-label small fw-semibold") }}{{ donor_form.donor_type(class="form-select") }}</div>
+                <div class="col-md-6">{{ donor_form.business_name.label(class="form-label small fw-semibold") }}{{ donor_form.business_name(class="form-control", placeholder="Hotel / Restaurant / Hall name") }}</div>
+                <div class="col-md-6">{{ donor_form.phone.label(class="form-label small fw-semibold") }}{{ donor_form.phone(class="form-control", placeholder="+91 98XXXXXXXX") }}{% for e in donor_form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-12">{{ donor_form.email.label(class="form-label small fw-semibold") }}{{ donor_form.email(class="form-control") }}{% for e in donor_form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-12">{{ donor_form.address.label(class="form-label small fw-semibold") }}{{ donor_form.address(class="form-control") }}{% for e in donor_form.address.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-4">{{ donor_form.city.label(class="form-label small fw-semibold") }}{{ donor_form.city(class="form-control") }}</div>
+                <div class="col-md-4">{{ donor_form.locality.label(class="form-label small fw-semibold") }}{{ donor_form.locality(class="form-control", list="regLocalities", placeholder="Vijayanagar") }}{% for e in donor_form.locality.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-4">{{ donor_form.pincode.label(class="form-label small fw-semibold") }}{{ donor_form.pincode(class="form-control", placeholder="570017") }}{% for e in donor_form.pincode.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ donor_form.password.label(class="form-label small fw-semibold") }}{{ donor_form.password(class="form-control") }}{% for e in donor_form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ donor_form.confirm_password.label(class="form-label small fw-semibold") }}{{ donor_form.confirm_password(class="form-control") }}{% for e in donor_form.confirm_password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+              </div>
+              <button type="submit" class="btn btn-hc-primary w-100 mt-4">Create Donor Account</button>
+            </form>
+          </div>
+
+          <!-- RECEIVER FORM -->
+          <div class="tab-pane fade {% if active_tab == 'receiver' %}show active{% endif %}" id="tab-receiver">
+            <div class="alert alert-info small rounded-4">
+              <strong>Admin Verification Mandatory:</strong> Organizations must upload registration documents for admin review before claiming donations.
+            </div>
+            <form method="POST" enctype="multipart/form-data" novalidate>
+              {{ receiver_form.hidden_tag() }}
+              <input type="hidden" name="account_role" value="receiver">
+              <div class="row g-3">
+                <div class="col-md-6">{{ receiver_form.organization_name.label(class="form-label small fw-semibold") }}{{ receiver_form.organization_name(class="form-control") }}{% for e in receiver_form.organization_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ receiver_form.organization_type.label(class="form-label small fw-semibold") }}{{ receiver_form.organization_type(class="form-select") }}</div>
+                <div class="col-md-6">{{ receiver_form.admin_officer_name.label(class="form-label small fw-semibold") }}{{ receiver_form.admin_officer_name(class="form-control") }}{% for e in receiver_form.admin_officer_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ receiver_form.email.label(class="form-label small fw-semibold") }}{{ receiver_form.email(class="form-control") }}{% for e in receiver_form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-4">{{ receiver_form.contact_number.label(class="form-label small fw-semibold") }}{{ receiver_form.contact_number(class="form-control", placeholder="+91") }}{% for e in receiver_form.contact_number.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-4">{{ receiver_form.telephone_number.label(class="form-label small fw-semibold") }}{{ receiver_form.telephone_number(class="form-control") }}</div>
+                <div class="col-md-4">{{ receiver_form.people_served.label(class="form-label small fw-semibold") }}{{ receiver_form.people_served(class="form-control") }}{% for e in receiver_form.people_served.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-12">{{ receiver_form.full_address.label(class="form-label small fw-semibold") }}{{ receiver_form.full_address(class="form-control") }}{% for e in receiver_form.full_address.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-4">{{ receiver_form.city.label(class="form-label small fw-semibold") }}{{ receiver_form.city(class="form-control") }}</div>
+                <div class="col-md-4">{{ receiver_form.locality.label(class="form-label small fw-semibold") }}{{ receiver_form.locality(class="form-control", list="regLocalities") }}{% for e in receiver_form.locality.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-4">{{ receiver_form.pincode.label(class="form-label small fw-semibold") }}{{ receiver_form.pincode(class="form-control") }}{% for e in receiver_form.pincode.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-12">{{ receiver_form.preferred_categories.label(class="form-label small fw-semibold") }}{{ receiver_form.preferred_categories(class="form-control") }}</div>
+                <div class="col-md-12">{{ receiver_form.description.label(class="form-label small fw-semibold") }}{{ receiver_form.description(class="form-control", rows="2") }}{% for e in receiver_form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ receiver_form.registration_doc.label(class="form-label small fw-semibold") }}{{ receiver_form.registration_doc(class="form-control") }}</div>
+                <div class="col-md-6">{{ receiver_form.organization_logo.label(class="form-label small fw-semibold") }}{{ receiver_form.organization_logo(class="form-control") }}</div>
+                <div class="col-md-6">{{ receiver_form.password.label(class="form-label small fw-semibold") }}{{ receiver_form.password(class="form-control") }}{% for e in receiver_form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ receiver_form.confirm_password.label(class="form-label small fw-semibold") }}{{ receiver_form.confirm_password(class="form-control") }}{% for e in receiver_form.confirm_password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+              </div>
+              <button type="submit" class="btn btn-hc-primary w-100 mt-4">Submit Organization for Verification</button>
+            </form>
+          </div>
+
+          <!-- VOLUNTEER FORM -->
+          <div class="tab-pane fade {% if active_tab == 'volunteer' %}show active{% endif %}" id="tab-volunteer">
+            <form method="POST" novalidate>
+              {{ volunteer_form.hidden_tag() }}
+              <input type="hidden" name="account_role" value="volunteer">
+              <div class="row g-3">
+                <div class="col-md-6">{{ volunteer_form.full_name.label(class="form-label small fw-semibold") }}{{ volunteer_form.full_name(class="form-control") }}{% for e in volunteer_form.full_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ volunteer_form.phone.label(class="form-label small fw-semibold") }}{{ volunteer_form.phone(class="form-control") }}{% for e in volunteer_form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-12">{{ volunteer_form.email.label(class="form-label small fw-semibold") }}{{ volunteer_form.email(class="form-control") }}{% for e in volunteer_form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-4">{{ volunteer_form.city.label(class="form-label small fw-semibold") }}{{ volunteer_form.city(class="form-control") }}</div>
+                <div class="col-md-4">{{ volunteer_form.locality.label(class="form-label small fw-semibold") }}{{ volunteer_form.locality(class="form-control", list="regLocalities") }}{% for e in volunteer_form.locality.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-4">{{ volunteer_form.pincode.label(class="form-label small fw-semibold") }}{{ volunteer_form.pincode(class="form-control") }}</div>
+                <div class="col-md-6">{{ volunteer_form.vehicle_type.label(class="form-label small fw-semibold") }}{{ volunteer_form.vehicle_type(class="form-select") }}</div>
+                <div class="col-md-6">{{ volunteer_form.service_radius_km.label(class="form-label small fw-semibold") }}{{ volunteer_form.service_radius_km(class="form-control") }}</div>
+                <div class="col-md-6">{{ volunteer_form.password.label(class="form-label small fw-semibold") }}{{ volunteer_form.password(class="form-control") }}{% for e in volunteer_form.password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                <div class="col-md-6">{{ volunteer_form.confirm_password.label(class="form-label small fw-semibold") }}{{ volunteer_form.confirm_password(class="form-control") }}{% for e in volunteer_form.confirm_password.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+              </div>
+              <button type="submit" class="btn btn-hc-primary w-100 mt-4">Join as Mysuru Volunteer</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

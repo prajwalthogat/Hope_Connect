@@ -1,0 +1,54 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Manage Localities{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-4">Mysuru &amp; Karnataka Localities</h2>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="hc-card p-4">
+      <h5 class="fw-bold mb-3">Add New Locality</h5>
+      <p class="small text-muted">Expand beyond Mysuru to Mandya, Nanjangud, Srirangapatna, Hunsur, or new Mysuru neighbourhoods.</p>
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add">
+        <div class="mb-2"><label class="form-label small fw-semibold">Locality Name</label><input name="name" class="form-control" required placeholder="e.g., Srirampura"></div>
+        <div class="mb-2"><label class="form-label small fw-semibold">City</label><input name="city" class="form-control" value="Mysuru" required></div>
+        <div class="mb-2"><label class="form-label small fw-semibold">State</label><input name="state" class="form-control" value="Karnataka" required></div>
+        <div class="mb-2"><label class="form-label small fw-semibold">Pincode</label><input name="pincode" class="form-control" placeholder="570008"></div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label small fw-semibold">Latitude</label><input type="number" step="0.000001" name="latitude" class="form-control" required placeholder="12.2600"></div>
+          <div class="col-6"><label class="form-label small fw-semibold">Longitude</label><input type="number" step="0.000001" name="longitude" class="form-control" required placeholder="76.6200"></div>
+        </div>
+        <button class="btn btn-hc-primary w-100">Add Locality</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="hc-card p-4">
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="small text-muted"><tr><th>Locality</th><th>City</th><th>Pincode</th><th>Coordinates</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for loc in localities %}
+              <tr>
+                <td class="fw-semibold small">{{ loc.name }}</td>
+                <td class="small">{{ loc.city }}, {{ loc.state }}</td>
+                <td class="small">{{ loc.pincode or '-' }}</td>
+                <td class="small">{{ loc.latitude }}, {{ loc.longitude }}</td>
+                <td><span class="badge {% if loc.is_active %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">{{ 'Active' if loc.is_active else 'Disabled' }}</span></td>
+                <td>
+                  <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="toggle">
+                    <input type="hidden" name="locality_id" value="{{ loc.id }}">
+                    <button class="btn btn-sm btn-outline-secondary">{{ 'Disable' if loc.is_active else 'Enable' }}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

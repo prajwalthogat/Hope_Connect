@@ -1,0 +1,43 @@
+<footer class="hc-footer pt-5 pb-4 mt-5">
+  <div class="container">
+    <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="HopeConnect" width="38" height="38">
+          <span class="fs-5 fw-bold text-white">HopeConnect Mysuru</span>
+        </div>
+        <p class="small mb-2 text-white-50">{{ t('tagline') }}</p>
+        <p class="small text-info mb-0">ಒಳ್ಳೆಯತನವನ್ನು ಸಂಪರ್ಕಿಸಿ, ಆಹಾರ ವ್ಯರ್ಥವನ್ನು ತಡೆದು, ಬದುಕಿನಲ್ಲಿ ಬದಲಾವಣೆ ತರೋಣ.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-semibold mb-3">Platform</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{{ url_for('public.about') }}">About Us</a></li>
+          <li><a href="{{ url_for('public.how_it_works') }}">How It Works</a></li>
+          <li><a href="{{ url_for('public.find_donations') }}">Find Donations</a></li>
+          <li><a href="{{ url_for('public.impact') }}">Social Impact</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Participate</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="{{ url_for('auth.register', role='donor') }}">Register as Donor</a></li>
+          <li><a href="{{ url_for('auth.register', role='receiver') }}">Register Organization / NGO</a></li>
+          <li><a href="{{ url_for('auth.register', role='volunteer') }}">Join as Volunteer</a></li>
+          <li><a href="{{ url_for('public.verify_lookup') }}">Verify Impact Certificate</a></li>
+          <li><a href="{{ url_for('public.contact') }}">Support &amp; Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Launch Hub</h6>
+        <p class="small text-white-50 mb-1">Mysuru, Karnataka, India</p>
+        <p class="small text-white-50 mb-1">Timezone: Asia/Kolkata (IST) &bull; Currency: INR (₹)</p>
+        <p class="small text-white-50 mb-0">Expanding soon across Mandya, Nanjangud, Srirangapatna & Hunsur.</p>
+      </div>
+    </div>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3 small text-white-50">
+      <span>&copy; 2026 HopeConnect Mysuru. Built with transparency &amp; community trust.</span>
+      <span>AI-assisted screening is advisory only &bull; Verified NGO handovers via QR</span>
+    </div>
+  </div>
+</footer>

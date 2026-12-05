@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Find Donations in Mysuru{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+    <div>
+      <span class="badge rounded-pill px-3 py-2 mb-2" style="background:rgba(8,126,139,0.1);color:var(--hc-primary);">LOCATION-BASED DISCOVERY</span>
+      <h1 class="fw-bold mb-1">Find Nearby Donations in Mysuru</h1>
+      <p class="text-muted mb-0">Filter by Mysuru locality, category, quantity, or your GPS coordinates.</p>
+    </div>
+    <button type="button" class="btn btn-hc-soft d-inline-flex align-items-center gap-2" onclick="window.detectUserLocation('filterLat', 'filterLng', 'geoStatusText')">
+      <i data-lucide="crosshair" style="width:18px;height:18px;"></i>
+      <span>Use My Location</span>
+    </button>
+  </div>
+
+  <form method="GET" class="hc-card p-4 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Search Keyword</label>
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Rice, blankets, school...">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">City</label>
+        <input type="text" name="city" value="{{ filters.city }}" class="form-control" placeholder="Mysuru">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Locality</label>
+        <input type="text" name="locality" list="mysuruLocalitiesList" value="{{ filters.locality }}" class="form-control" placeholder="Vijayanagar...">
+        <datalist id="mysuruLocalitiesList">
+          {% for loc in localities %}
+            <option value="{{ loc.name }}">{{ loc.name }} ({{ loc.city }})</option>
+          {% endfor %}
+        </datalist>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Category</label>
+        <select name="category" class="form-select">
+          {% for cat in ['All', 'Food', 'Clothes', 'Essentials', 'Celebration'] %}
+            <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small fw-semibold">Radius (km)</label>
+        <input type="number" step="0.5" name="radius_km" value="{{ filters.radius_km }}" class="form-control" placeholder="10">
+      </div>
+      <div class="col-md-2 d-grid">
+        <input type="hidden" id="filterLat" name="lat" value="{{ filters.lat }}">
+        <input type="hidden" id="filterLng" name="lng" value="{{ filters.lng }}">
+        <button type="submit" class="btn btn-hc-primary">Search</button>
+      </div>
+    </div>
+    <div id="geoStatusText" class="small text-muted mt-2"></div>
+  </form>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="hc-card p-2 sticky-lg-top" style="top:88px;">
+        <div id="discoveryMap" class="hc-map-box"></div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      {% if matches %}
+        <div class="d-flex flex-column gap-3">
+          {% for item in matches %}
+            {% set d = item.donation %}
+            <div class="hc-card hc-card-hover p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <span class="badge rounded-pill me-1" style="background:rgba(8,126,139,0.12);color:var(--hc-primary);">{{ d.category }}</span>
+                  <span class="hc-status-badge status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span>
+                  {% if item.distance_km is not none %}
+                    <span class="badge bg-light text-dark border ms-1">{{ item.distance_km }} km away</span>
+                  {% endif %}
+                </div>
+                <span class="small text-muted">{{ d.reference_code }}</span>
+              </div>
+              <h5 class="fw-bold mb-1">{{ d.title }}</h5>
+              <p class="small text-muted mb-2">{{ d.description or 'Verified community donation in Mysuru.' }}</p>
+              <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
+                <span><strong>Quantity:</strong> {{ d.quantity_value|round(1) }} {{ d.quantity_unit }}</span>
+                <span><strong>Locality:</strong> {{ d.locality }}, {{ d.city }}</span>
+                {% if d.expires_at %}
+                  <span><strong>Deadline:</strong> {{ format_ist_date(d.expires_at, include_time=True) }}</span>
+                {% endif %}
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('public.donation_detail', donation_id=d.id) }}" class="btn btn-hc-soft btn-sm">Inspect Details</a>
+                {% if current_user.is_authenticated and current_user.role == 'receiver' and current_user.receiver_profile and current_user.receiver_profile.is_verified %}
+                  <form method="POST" action="{{ url_for('receiver.accept_donation', donation_id=d.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-hc-primary btn-sm">Accept Donation</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="hc-card p-5 text-center">
+          <i data-lucide="search-x" class="text-muted mb-2" style="width:36px;height:36px;"></i>
+          <h5 class="fw-bold">No matching donations found</h5>
+          <p class="small text-muted mb-3">Try expanding your Mysuru locality filter or increasing the search radius.</p>
+          <a href="{{ url_for('public.find_donations') }}" class="btn btn-hc-soft btn-sm">Reset Filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const donations = [
+      {% for item in matches %}
+        {
+          id: {{ item.donation.id }},
+          title: {{ item.donation.title|tojson }},
+          category: {{ item.donation.category|tojson }},
+          quantity: {{ (item.donation.quantity_value|string + ' ' + item.donation.quantity_unit)|tojson }},
+          locality: {{ item.donation.locality|tojson }},
+          distance_km: {{ item.distance_km if item.distance_km is not none else 'null' }},
+          latitude: {{ item.latitude }},
+          longitude: {{ item.longitude }}
+        }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+    window.initMysuruMap("discoveryMap", { donations: donations, showMysuruLaunchCircle: true, zoom: 12 });
+  });
+</script>
+{% endblock %}

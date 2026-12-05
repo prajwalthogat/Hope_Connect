@@ -1,0 +1,69 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Beneficiaries{% endblock %}
+{% block admin_body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-0">Beneficiaries Helped ({{ total_helped }})</h2>
+    <p class="small text-muted mb-0">Track individuals and groups assisted across Mysuru, Mandya, Nanjangud &amp; Karnataka.</p>
+  </div>
+  <button class="btn btn-hc-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addBenModal">+ Add Beneficiary Record</button>
+</div>
+
+<form method="GET" class="hc-card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-9"><input name="q" value="{{ q_text }}" class="form-control" placeholder="Search beneficiary name, category, or locality..."></div>
+    <div class="col-md-3 d-grid"><button class="btn btn-hc-primary">Search</button></div>
+  </div>
+</form>
+
+<div class="hc-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="small text-muted"><tr><th>Beneficiary / Group</th><th>Category &amp; Age</th><th>Count</th><th>Support &amp; Organization</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for b in beneficiaries %}
+          <tr>
+            <td><strong>{{ b.full_name }}</strong> {% if b.is_demo %}<span class="hc-demo-badge">DEMO</span>{% endif %}<div class="small text-muted">{{ b.locality }}, {{ b.city }}</div></td>
+            <td class="small">{{ b.category }} &bull; {{ b.age_group }}</td>
+            <td class="fw-bold">{{ b.beneficiary_count }}</td>
+            <td class="small">{{ b.support_received }}<br><span class="text-muted">{{ b.organization.organization_name if b.organization else '-' }}</span></td>
+            <td class="small">{{ format_ist_date(b.assistance_date) }}</td>
+            <td>
+              <form method="POST" onsubmit="return confirm('Delete beneficiary record?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="beneficiary_id" value="{{ b.id }}">
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted small">No beneficiary records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="addBenModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="POST" class="modal-content">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="create">
+      <div class="modal-header"><h5 class="modal-title">Add Beneficiary Record</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body row g-2">
+        <div class="col-12"><label class="small fw-semibold">Beneficiary / Group Name</label><input name="full_name" class="form-control" required></div>
+        <div class="col-6"><label class="small fw-semibold">Category</label><select name="category" class="form-select"><option>Orphanage Resident</option><option>Elderly Care</option><option>Community Family</option><option>Special Needs</option></select></div>
+        <div class="col-6"><label class="small fw-semibold">Age Group</label><select name="age_group" class="form-select"><option>Child</option><option>Youth</option><option>Adult</option><option>Senior Citizen</option></select></div>
+        <div class="col-4"><label class="small fw-semibold">People Helped</label><input type="number" name="beneficiary_count" class="form-control" value="1" min="1"></div>
+        <div class="col-8"><label class="small fw-semibold">Support Received</label><input name="support_received" class="form-control" value="Nutritious Meals"></div>
+        <div class="col-6"><label class="small fw-semibold">Organization</label><select name="organization_id" class="form-select"><option value="">-- Optional --</option>{% for o in organizations %}<option value="{{ o.id }}">{{ o.organization_name }}</option>{% endfor %}</select></div>
+        <div class="col-6"><label class="small fw-semibold">Completed Donation</label><select name="donation_id" class="form-select"><option value="">-- Optional --</option>{% for cd in completed_donations %}<option value="{{ cd.id }}">{{ cd.reference_code }}</option>{% endfor %}</select></div>
+        <div class="col-6"><label class="small fw-semibold">Locality</label><input name="locality" class="form-control" value="Vijayanagar"></div>
+        <div class="col-6"><label class="small fw-semibold">City</label><input name="city" class="form-control" value="Mysuru"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-hc-primary">Save Record</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

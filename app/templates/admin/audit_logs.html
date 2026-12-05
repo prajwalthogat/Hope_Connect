@@ -1,0 +1,26 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Audit Logs{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-4">Security &amp; Administrative Audit Logs</h2>
+<div class="hc-card p-4">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="small text-muted"><tr><th>Timestamp (IST)</th><th>Action</th><th>Actor</th><th>Target</th><th>IP</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td class="small">{{ format_ist_date(log.created_at, include_time=True) }}</td>
+            <td class="small fw-semibold">{{ log.action }}</td>
+            <td class="small">{{ log.actor.email if log.actor else 'System' }}</td>
+            <td class="small">{{ log.target_type }} #{{ log.target_id or '-' }}</td>
+            <td class="small">{{ log.ip_address or '-' }}</td>
+            <td class="small text-muted"><code>{{ log.details_json }}</code></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted small">No audit entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

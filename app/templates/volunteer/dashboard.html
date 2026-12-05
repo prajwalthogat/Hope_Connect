@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Volunteer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5 hc-dashboard-shell">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge rounded-pill px-3 py-1 mb-1" style="background:rgba(8,126,139,0.12);color:var(--hc-primary);">MYSURU VOLUNTEER HUB</span>
+      <h2 class="fw-bold mb-0">{{ current_user.full_name }}</h2>
+      <p class="small text-muted mb-0">{{ volunteer.locality }}, {{ volunteer.city }} &bull; {{ volunteer.vehicle_type }} ({{ volunteer.service_radius_km }} km radius)</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <form method="POST" action="{{ url_for('volunteer.update_availability') }}" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="availability_status" class="form-select form-select-sm" onchange="this.form.submit()">
+          {% for st in ['available', 'busy', 'offline'] %}
+            <option value="{{ st }}" {% if volunteer.availability_status == st %}selected{% endif %}>Status: {{ st|title }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <a href="{{ url_for('volunteer.scan_qr') }}" class="btn btn-hc-primary btn-sm">Scan / Verify QR</a>
+      <a href="{{ url_for('volunteer.profile') }}" class="btn btn-hc-soft btn-sm">Profile</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-4"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">My Active Tasks</div><div class="fs-3 fw-bold">{{ stats.active_tasks }}</div></div></div>
+    <div class="col-4"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Open Pickup Tasks</div><div class="fs-3 fw-bold" style="color:var(--hc-primary);">{{ stats.open_tasks }}</div></div></div>
+    <div class="col-4"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Completed Deliveries</div><div class="fs-3 fw-bold text-success">{{ stats.total_deliveries }}</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Assigned Pickup Tasks</h5>
+        {% for p in assigned_pickups %}
+          <div class="p-3 rounded-4 border mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>{{ p.donation.title }} ({{ p.donation.reference_code }})</strong>
+              <span class="hc-status-badge status-{{ p.donation.status|lower|replace(' ', '-') }}">{{ p.donation.status }}</span>
+            </div>
+            <div class="small text-muted mb-2">
+              <strong>Pickup:</strong> {{ p.donation.pickup_address }}, {{ p.donation.locality }}<br>
+              <strong>Deliver To:</strong> {{ p.receiver.organization_name }}, {{ p.receiver.locality }}<br>
+              <strong>Scheduled:</strong> {{ format_ist_date(p.scheduled_time, include_time=True) }}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              {% if p.status in ('scheduled', 'assigned') %}
+                <form method="POST" action="{{ url_for('volunteer.confirm_pickup', pickup_id=p.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-hc-soft btn-sm">Confirm Pickup</button>
+                </form>
+                <form method="POST" action="{{ url_for('volunteer.decline_pickup', pickup_id=p.id) }}" onsubmit="return confirm('Decline this pickup and return it to open pool?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-outline-danger btn-sm">Decline</button>
+                </form>
+              {% endif %}
+              {% if p.status in ('picked_up', 'assigned', 'scheduled') %}
+                <form method="POST" action="{{ url_for('volunteer.confirm_delivery', pickup_id=p.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-hc-primary btn-sm">Confirm Delivery</button>
+                </form>
+              {% endif %}
+              <a href="{{ url_for('volunteer.scan_qr', code=p.donation.reference_code) }}" class="btn btn-outline-secondary btn-sm">QR / Handover Code</a>
+            </div>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No active pickup tasks assigned.</p>
+        {% endfor %}
+      </div>
+
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Available Open Pickups in Mysuru</h5>
+        {% for p in open_pickups %}
+          <div class="p-3 rounded-4 border mb-2 d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <div class="fw-semibold">{{ p.donation.title }}</div>
+              <div class="small text-muted">{{ p.donation.locality }} &rarr; {{ p.receiver.organization_name }} ({{ p.receiver.locality }})</div>
+            </div>
+            <div class="d-flex gap-1">
+              <form method="POST" action="{{ url_for('volunteer.accept_pickup', pickup_id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-hc-primary btn-sm">Accept</button>
+              </form>
+              <form method="POST" action="{{ url_for('volunteer.decline_pickup', pickup_id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-danger btn-sm">Decline</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No unassigned pickups waiting right now.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Delivery History</h5>
+        {% for p in completed_pickups %}
+          <div class="py-2 border-bottom small d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <div class="fw-semibold">{{ p.donation.reference_code }} &bull; {{ p.donation.title }}</div>
+              <div class="text-muted">Delivered to {{ p.receiver.organization_name }} on {{ format_ist_date(p.delivered_at, include_time=True) }}</div>
+            </div>
+            <a href="{{ url_for('volunteer.download_certificate', pickup_id=p.id) }}" class="btn btn-sm btn-hc-soft text-nowrap">PDF Cert</a>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No completed deliveries yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}Experience HopeConnect Live{% endblock %}
+
+{% block content %}
+<section class="hc-hero py-5">
+  <div class="hc-hero-grid"></div>
+  <div class="hc-orb hc-orb-1"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="text-center mx-auto mb-5" style="max-width:740px;">
+      <div class="hc-pill-badge mb-3">HOPECONNECT LIVE DEMO SYSTEM &bull; MYSURU ECOSYSTEM</div>
+      <h1 class="display-5 fw-bold hc-gradient-text mb-2">Experience HopeConnect Live</h1>
+      <p class="lead text-white-50 mb-0">See how one act of kindness can make a difference across Donors, Orphanages, NGOs, and Administrators—all backed by real database transactions.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center mb-5">
+      <div class="col-lg-6">
+        <div class="hc-stage-card p-4 p-md-5 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <span class="badge rounded-pill mb-3 px-3 py-2" style="background:rgba(114,230,197,0.2);color:#72E6C5;">RECOMMENDED FOR PRESENTATIONS</span>
+            <h3 class="fw-bold text-white mb-2">Guided Live Simulation</h3>
+            <p class="text-white-50 small mb-4">
+              Watch an end-to-end 8-step donation journey unfold live in the database: Sneha Children's Care Home requests 50 kg rice &rarr; Admin approves &rarr; Rahul Sharma contributes &rarr; Delivery confirmed &rarr; Analytics updated. Play, pause, step forward/backward, and switch role views in real time.
+            </p>
+          </div>
+          <a href="{{ url_for('demo.simulation') }}" class="btn btn-lg fw-bold w-100" style="background:linear-gradient(135deg,#72E6C5,#00BFA6);color:#0b1420;">
+            &#9654; Launch Guided Live Simulation
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hc-stage-card p-4 p-md-5 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <span class="badge rounded-pill mb-3 px-3 py-2 bg-info text-dark">INTERACTIVE MULTI-ROLE PORTAL</span>
+            <h3 class="fw-bold text-white mb-2">Explore Roles Manually</h3>
+            <p class="text-white-50 small mb-4">
+              Sign in with one click to any of the four pre-populated demonstration dashboards (50 demo donors, 25 demo organizations, 100 demo donations, 30 requests, 100 beneficiaries). All demo accounts are strictly isolated from production data.
+            </p>
+          </div>
+          <a href="#manual-roles" class="btn btn-hc-outline btn-lg w-100">Choose a Demo Role Below &darr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="manual-roles" class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">One-Click Demo Role Access</h2>
+      <p class="text-muted small">Every account below is flagged <code>is_demo = true</code> and displays a <strong>DEMO ACCOUNT</strong> badge.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- 1. Administrator -->
+      <div class="col-md-6 col-lg-3">
+        <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="hc-icon-box mb-3"><i data-lucide="shield" style="width:24px;height:24px;"></i></div>
+            <span class="hc-demo-badge mb-2">DEMO ROLE</span>
+            <h5 class="fw-bold">Administrator</h5>
+            <p class="small text-muted">Full SaaS dashboard with 50 donors, 25 orgs, 85+ donations, reports (CSV/PDF) &amp; demo reset.</p>
+            <div class="p-2 rounded-3 bg-light small mb-3">
+              <div><strong>Email:</strong> <code>admin@hopeconnect.in</code></div>
+              <div><strong>Password:</strong> <code>Admin@123</code></div>
+            </div>
+          </div>
+          <form method="POST" action="{{ url_for('demo.demo_login', role_key='admin') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-hc-primary w-100">Login as Admin</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 2. Donor -->
+      <div class="col-md-6 col-lg-3">
+        <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="hc-icon-box mb-3"><i data-lucide="heart-handshake" style="width:24px;height:24px;"></i></div>
+            <span class="hc-demo-badge mb-2">DEMO ROLE</span>
+            <h5 class="fw-bold">Donor (Rahul Sharma)</h5>
+            <p class="small text-muted">Create food/clothes/celebration donations, fulfill approved requirements &amp; track impact.</p>
+            <div class="p-2 rounded-3 bg-light small mb-3">
+              <div><strong>Email:</strong> <code>rahul@demo.hopeconnect.in</code></div>
+              <div><strong>Password:</strong> <code>Demo@123</code></div>
+              <div class="text-muted mt-1" style="font-size:0.73rem;">Also: priya@, arjun@, sneha@demo.hopeconnect.in</div>
+            </div>
+          </div>
+          <div class="d-grid gap-1">
+            <form method="POST" action="{{ url_for('demo.demo_login', role_key='donor') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-hc-primary w-100">Login as Rahul Sharma</button>
+            </form>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('demo.demo_login', role_key='donor_priya') }}" class="btn btn-sm btn-hc-soft flex-fill">Priya</a>
+              <a href="{{ url_for('demo.demo_login', role_key='donor_arjun') }}" class="btn btn-sm btn-hc-soft flex-fill">Arjun</a>
+              <a href="{{ url_for('demo.demo_login', role_key='donor_sneha') }}" class="btn btn-sm btn-hc-soft flex-fill">Sneha</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Receiver / Orphanage -->
+      <div class="col-md-6 col-lg-3">
+        <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="hc-icon-box mb-3"><i data-lucide="home" style="width:24px;height:24px;"></i></div>
+            <span class="hc-demo-badge mb-2">FICTIONAL DEMO ORG</span>
+            <h5 class="fw-bold">Receiver / Orphanage</h5>
+            <p class="small text-muted">Sneha Children's Care Home: post rice/oil requirements, claim donations &amp; confirm receipt.</p>
+            <div class="p-2 rounded-3 bg-light small mb-3">
+              <div><strong>Email:</strong> <code>sneha.orphanage@demo.hopeconnect.in</code></div>
+              <div><strong>Password:</strong> <code>Demo@123</code></div>
+              <div class="text-muted mt-1" style="font-size:0.73rem;">Also: karunamayi@, jeevitha@demo.hopeconnect.in</div>
+            </div>
+          </div>
+          <div class="d-grid gap-1">
+            <form method="POST" action="{{ url_for('demo.demo_login', role_key='receiver') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-hc-primary w-100">Login as Sneha Home</button>
+            </form>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('demo.demo_login', role_key='receiver_karunamayi') }}" class="btn btn-sm btn-hc-soft flex-fill">Karunamayi</a>
+              <a href="{{ url_for('demo.demo_login', role_key='receiver_jeevitha') }}" class="btn btn-sm btn-hc-soft flex-fill">Jeevitha</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. NGO -->
+      <div class="col-md-6 col-lg-3">
+        <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="hc-icon-box mb-3"><i data-lucide="building-2" style="width:24px;height:24px;"></i></div>
+            <span class="hc-demo-badge mb-2">FICTIONAL DEMO NGO</span>
+            <h5 class="fw-bold">NGO / Charitable Org</h5>
+            <p class="small text-muted">Helping Hands Foundation: coordinate distributions, view beneficiaries &amp; connect with donors.</p>
+            <div class="p-2 rounded-3 bg-light small mb-3">
+              <div><strong>Email:</strong> <code>helpinghands@demo.hopeconnect.in</code></div>
+              <div><strong>Password:</strong> <code>Demo@123</code></div>
+              <div class="text-muted mt-1" style="font-size:0.73rem;">Also: hopeforall@demo.hopeconnect.in</div>
+            </div>
+          </div>
+          <div class="d-grid gap-1">
+            <form method="POST" action="{{ url_for('demo.demo_login', role_key='ngo') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-hc-primary w-100">Login as Helping Hands</button>
+            </form>
+            <a href="{{ url_for('demo.demo_login', role_key='ngo_hope') }}" class="btn btn-sm btn-hc-soft">Hope for All Foundation</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Volunteer & Certification Quick Access -->
+      <div class="col-md-6 col-lg-6">
+        <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="hc-icon-box mb-3"><i data-lucide="truck" style="width:24px;height:24px;"></i></div>
+            <span class="hc-demo-badge mb-2">DEMO VOLUNTEER ROLE</span>
+            <h5 class="fw-bold">Volunteer (Raghavendra M)</h5>
+            <p class="small text-muted">Toggle Mysuru availability, claim open pickup tasks, scan handover QR tokens, and confirm deliveries.</p>
+            <div class="p-2 rounded-3 bg-light small mb-3">
+              <div><strong>Email:</strong> <code>volunteer@demo.hopeconnect.in</code> &bull; <strong>Password:</strong> <code>Demo@123</code></div>
+            </div>
+          </div>
+          <form method="POST" action="{{ url_for('demo.demo_login', role_key='volunteer') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-hc-primary w-100">Login as Volunteer</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-6">
+        <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="hc-icon-box mb-3"><i data-lucide="award" style="width:24px;height:24px;"></i></div>
+            <span class="badge rounded-pill bg-success-subtle text-success mb-2">PDF &amp; QR CERTIFICATION</span>
+            <h5 class="fw-bold">Impact Certificates &amp; Online Verification</h5>
+            <p class="small text-muted">Completed donations generate downloadable PDF certificates with unique QR verification codes. Log in as Donor (Rahul Sharma) to download PDF certificates or verify a certificate code publicly.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('demo.demo_login', role_key='donor') }}" class="btn btn-hc-primary flex-fill">View Rahul's Certificates</a>
+            <a href="{{ url_for('public.verify_lookup') }}" class="btn btn-hc-soft flex-fill">Verify Certificate Code</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}My Impact Certificates{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge rounded-pill px-3 py-1 mb-1" style="background:rgba(8,126,139,0.12);color:var(--hc-primary);">DIGITAL IMPACT CERTIFICATION</span>
+      <h2 class="fw-bold mb-0">Verified Donation Certificates</h2>
+      <p class="small text-muted mb-0">Official PDF certificates with QR verification codes unlock automatically for every Completed donation.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('public.verify_lookup') }}" class="btn btn-hc-soft btn-sm">Verify a Certificate Code</a>
+      <a href="{{ url_for('donor.dashboard') }}" class="btn btn-hc-primary btn-sm">&larr; Back to Dashboard</a>
+    </div>
+  </div>
+
+  {% if completed_donations %}
+    <div class="row g-4">
+      {% for d in completed_donations %}
+        <div class="col-md-6 col-lg-4">
+          <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="hc-icon-box"><i data-lucide="award" style="width:22px;height:22px;"></i></span>
+                <span class="hc-status-badge status-completed">Completed</span>
+              </div>
+              <h5 class="fw-bold mb-1">{{ d.title }}</h5>
+              <p class="small text-muted mb-2">{{ d.reference_code }} &bull; {{ d.category }} ({{ d.quantity_value|round(1) }} {{ d.quantity_unit }})</p>
+              <div class="small bg-light p-2 rounded-3 mb-3">
+                <div><strong>Completed:</strong> {{ format_ist_date(d.updated_at) }}</div>
+                {% if d.certificate %}
+                  <div><strong>Certificate No:</strong> <code>{{ d.certificate.certificate_number }}</code></div>
+                  <div><strong>Verification Code:</strong> <code>{{ d.certificate.verification_code }}</code></div>
+                {% else %}
+                  <div class="text-muted">PDF will be generated on first download.</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('donor.download_certificate', donation_id=d.id) }}" class="btn btn-hc-primary btn-sm flex-fill">Download PDF</a>
+              {% if d.certificate %}
+                <a href="{{ url_for('public.verify_certificate', code=d.certificate.verification_code) }}" class="btn btn-hc-soft btn-sm">Verify Link</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="hc-card p-5 text-center">
+      <i data-lucide="award" class="text-muted mb-2" style="width:36px;height:36px;"></i>
+      <h5 class="fw-bold">No Completed Donation Certificates Yet</h5>
+      <p class="small text-muted mb-3">Once a donation is delivered and confirmed Completed, your downloadable PDF certificate with QR verification appears here.</p>
+      <a href="{{ url_for('donor.create_donation') }}" class="btn btn-hc-primary btn-sm">Create a Donation</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

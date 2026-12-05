@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}QR Handover Verification{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="hc-card p-4 p-md-5 text-center">
+        <div class="hc-icon-box mx-auto mb-3"><i data-lucide="qr-code" style="width:26px;height:26px;"></i></div>
+        <h3 class="fw-bold mb-2">QR Donation Handover</h3>
+        {% if qr and qr.donation %}
+          <p class="small text-muted mb-3">Reference: <strong>{{ qr.donation.reference_code }}</strong> &bull; Current Status: <strong>{{ qr.donation.status }}</strong></p>
+          <form method="POST" action="{{ url_for('volunteer.scan_qr') }}" class="d-grid gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="qr_token" value="{{ token }}">
+            <input type="hidden" name="action_type" value="auto">
+            <button type="submit" class="btn btn-hc-primary">Confirm Handover Step</button>
+          </form>
+        {% else %}
+          <p class="text-danger small mb-0">Invalid or unrecognized QR token.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Platform Settings{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-4">Operational Settings &amp; Demo Data Controls</h2>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="hc-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Mysuru Platform Configuration</h5>
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3"><label class="form-label small fw-semibold">Default Mysuru Search Radius (km)</label><input name="default_search_radius_km" class="form-control" value="{{ settings.get('default_search_radius_km', '15') }}"></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Require Admin Approval for Food Donations</label>
+          <select name="require_food_admin_approval" class="form-select">
+            <option value="true" {% if settings.get('require_food_admin_approval', 'true') == 'true' %}selected{% endif %}>Mandatory (Recommended)</option>
+            <option value="false" {% if settings.get('require_food_admin_approval') == 'false' %}selected{% endif %}>Bypass</option>
+          </select>
+        </div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Support Email</label><input name="platform_support_email" class="form-control" value="{{ settings.get('platform_support_email', 'support@hopeconnect.org.in') }}"></div>
+        <div class="mb-3"><label class="form-label small fw-semibold">Support Phone (+91)</label><input name="platform_support_phone" class="form-control" value="{{ settings.get('platform_support_phone', '+91 821 000 0000') }}"></div>
+        <button class="btn btn-hc-primary">Save Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="hc-card p-4 h-100">
+      <h5 class="fw-bold mb-2">Demonstration Data Management</h5>
+      <p class="small text-muted">Demo records are strictly tagged <code>is_demo=True</code> and badged <code>DEMO DATA</code>. Remove all demo records before production launch.</p>
+      <ul class="list-group list-group-flush small mb-4">
+        <li class="list-group-item d-flex justify-content-between px-0"><span>Demo Donors</span><strong>{{ demo_stats.donors }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between px-0"><span>Demo Orphanages / NGOs / Old-Age Homes</span><strong>{{ demo_stats.orgs }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between px-0"><span>Demo Donations</span><strong>{{ demo_stats.donations }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between px-0"><span>Demo Pending Requests</span><strong>{{ demo_stats.requests }}</strong></li>
+      </ul>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="POST" action="{{ url_for('admin.manage_demo_data', action='seed') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-hc-soft">Seed Demo Dataset</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.manage_demo_data', action='reset') }}" onsubmit="return confirm('Reset all demo data to initial clean snapshot? Production records will remain untouched.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-hc-primary">Reset Demo Data</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.manage_demo_data', action='clear') }}" onsubmit="return confirm('Purge all demonstration records? Real registrations will be kept.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger">Purge All Demo Data</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

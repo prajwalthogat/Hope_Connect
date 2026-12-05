@@ -1,0 +1,34 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}Admin Profile{% endblock %}
+{% block admin_body %}
+<h2 class="fw-bold mb-4">Administrator Profile &amp; Security</h2>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="hc-card p-4">
+      <h5 class="fw-bold mb-3">Profile Details</h5>
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="profile">
+        <div class="mb-2"><label class="small fw-semibold">Full Name</label><input name="full_name" class="form-control" value="{{ current_user.full_name }}" required></div>
+        <div class="mb-2"><label class="small fw-semibold">Email</label><input class="form-control" value="{{ current_user.email }}" disabled></div>
+        <div class="mb-2"><label class="small fw-semibold">Phone (+91)</label><input name="phone" class="form-control" value="{{ current_user.phone }}"></div>
+        <div class="mb-2"><label class="small fw-semibold">Designation</label><input name="designation" class="form-control" value="{{ admin_profile.designation }}"></div>
+        <div class="mb-3"><label class="small fw-semibold">Department</label><input name="department" class="form-control" value="{{ admin_profile.department }}"></div>
+        <button class="btn btn-hc-primary btn-sm">Update Profile</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="hc-card p-4">
+      <h5 class="fw-bold mb-3">Change Administrator Password</h5>
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="password">
+        <div class="mb-2"><label class="small fw-semibold">Current Password</label><input type="password" name="current_password" class="form-control" required></div>
+        <div class="mb-3"><label class="small fw-semibold">New Password (min 8 chars)</label><input type="password" name="new_password" class="form-control" required></div>
+        <button class="btn btn-hc-soft btn-sm">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

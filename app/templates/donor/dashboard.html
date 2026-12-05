@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Donor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5 hc-dashboard-shell">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge rounded-pill px-3 py-1 mb-1" style="background:rgba(8,126,139,0.12);color:var(--hc-primary);">DONOR CONTROL CENTER</span>
+      <h2 class="fw-bold mb-0">{{ donor.display_name }}</h2>
+      <p class="small text-muted mb-0">{{ donor.donor_type }} &bull; {{ donor.locality }}, {{ donor.city }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('donor.certificates') }}" class="btn btn-hc-soft d-inline-flex align-items-center gap-1"><i data-lucide="award" style="width:16px;height:16px;"></i><span>My Certificates</span></a>
+      <a href="{{ url_for('donor.profile') }}" class="btn btn-hc-soft">Profile &amp; Alerts {% if stats.unread_notifs %}<span class="badge bg-danger ms-1">{{ stats.unread_notifs }}</span>{% endif %}</a>
+      <a href="{{ url_for('donor.create_donation', category='Food') }}" class="btn btn-hc-soft">Donate Food</a>
+      <a href="{{ url_for('donor.create_donation', category='Clothes') }}" class="btn btn-hc-soft">Donate Clothes</a>
+      <a href="{{ url_for('donor.create_donation', category='Celebration') }}" class="btn btn-hc-soft">Donate for Celebrations</a>
+      <a href="{{ url_for('donor.create_donation') }}" class="btn btn-hc-primary d-inline-flex align-items-center gap-2">
+        <i data-lucide="plus-circle" style="width:18px;height:18px;"></i>
+        <span>New Donation</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Total Donations</div><div class="fs-3 fw-bold">{{ stats.total }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Pending Review</div><div class="fs-3 fw-bold text-warning">{{ stats.pending }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Active / Approved</div><div class="fs-3 fw-bold" style="color:var(--hc-primary);">{{ stats.approved }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Completed ({{ stats.meals_impact }} portions)</div><div class="fs-3 fw-bold text-success">{{ stats.completed }}</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Your Donation History</h5>
+        {% if donations %}
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="small text-muted">
+                <tr>
+                  <th>Donation</th>
+                  <th>Category</th>
+                  <th>Qty</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for d in donations %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ d.title }}</div>
+                      <div class="small text-muted">{{ d.reference_code }} &bull; {{ d.locality }}</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ d.category }}</span></td>
+                    <td class="small">{{ d.quantity_value|round(1) }} {{ d.quantity_unit }}</td>
+                    <td><span class="hc-status-badge status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span></td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1">
+                        <a href="{{ url_for('donor.track_donation', donation_id=d.id) }}" class="btn btn-sm btn-hc-soft">Track</a>
+                        {% if d.status in ('Submitted', 'Under Review', 'Approved', 'Available') %}
+                          <a href="{{ url_for('donor.edit_donation', donation_id=d.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        {% endif %}
+                        {% if d.status == 'Completed' %}
+                          <a href="{{ url_for('donor.download_certificate', donation_id=d.id) }}" class="btn btn-sm btn-hc-primary">PDF Cert</a>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-4">
+            <p class="text-muted small mb-3">You haven't posted any donations yet.</p>
+            <a href="{{ url_for('donor.create_donation') }}" class="btn btn-hc-primary btn-sm">Create Your First Donation</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Approved Organization Requirements</h5>
+        {% for req in approved_requirements %}
+          <div class="p-2 border-bottom small d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <strong>{{ req.quantity_needed|round(1) }} {{ req.unit }} {{ req.item_name }}</strong>
+              <div class="text-muted">{{ req.organization.organization_name if req.organization else 'Care Home' }}</div>
+            </div>
+            <a href="{{ url_for('donor.create_donation', req_id=req.id) }}" class="btn btn-sm btn-hc-primary">Contribute</a>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No approved requirements pending fulfillment right now.</p>
+        {% endfor %}
+      </div>
+
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Recent Notifications</h5>
+        {% for n in notifications %}
+          <div class="py-2 border-bottom small">
+            <div class="fw-semibold">{{ n.title }}</div>
+            <div class="text-muted">{{ n.message }}</div>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No notifications yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Recent Activities</h5>
+        {% if recent_activities %}
+          <div class="hc-timeline">
+            {% for act in recent_activities %}
+              <div class="hc-timeline-item">
+                <div class="hc-timeline-dot"></div>
+                <div class="small fw-semibold">{{ act.donation.reference_code }} &rarr; {{ act.new_status }}</div>
+                <div class="small text-muted">{{ act.remarks }}</div>
+                <div class="text-muted" style="font-size:0.74rem;">{{ format_ist_date(act.created_at, include_time=True) }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No activity recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

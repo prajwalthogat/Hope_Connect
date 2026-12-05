@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}NGO Coordination Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5 hc-dashboard-shell">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge rounded-pill px-3 py-1 mb-1" style="background:rgba(0,191,166,0.16);color:var(--hc-primary);">NGO COORDINATION &amp; IMPACT HUB</span>
+      <h2 class="fw-bold mb-0">{{ receiver.organization_name }}</h2>
+      <p class="small text-muted mb-0">{{ receiver.locality }}, {{ receiver.city }} &bull; Serves {{ receiver.people_served }} people</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('receiver.browse') }}" class="btn btn-hc-primary btn-sm">Coordinate Donations</a>
+      <a href="{{ url_for('receiver.profile') }}" class="btn btn-hc-soft btn-sm">Manage NGO Profile</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Available Donations</div><div class="fs-3 fw-bold">{{ stats.available }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Active Distributions</div><div class="fs-3 fw-bold" style="color:var(--hc-primary);">{{ stats.accepted }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Completed</div><div class="fs-3 fw-bold text-success">{{ stats.completed }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="hc-card hc-stat-card p-3"><div class="small text-muted">Beneficiaries Tracked</div><div class="fs-3 fw-bold">{{ beneficiaries|length }}</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Community Donation Requirements</h5>
+        {% for req in community_reqs %}
+          <div class="py-2 border-bottom small d-flex justify-content-between align-items-center">
+            <div><strong>{{ req.quantity_needed|round(1) }} {{ req.unit }} {{ req.item_name }}</strong><div class="text-muted">{{ req.organization.organization_name if req.organization else 'Care Home' }}</div></div>
+            <span class="hc-status-badge status-{{ 'approved' if req.status in ('approved', 'fulfilled') else 'pending' }}">{{ req.status|replace('_', ' ')|title }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No requirements listed.</p>
+        {% endfor %}
+      </div>
+
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Connect with Donors</h5>
+        <form method="POST" action="{{ url_for('receiver.contact_donor') }}" class="row g-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-12"><select name="donor_id" class="form-select form-select-sm" required>{% for don in donors_list %}<option value="{{ don.id }}">{{ don.display_name }} ({{ don.locality }})</option>{% endfor %}</select></div>
+          <div class="col-12"><input name="message" class="form-control form-control-sm" placeholder="Coordinate pickup or community drive..." required></div>
+          <div class="col-12"><button class="btn btn-hc-primary btn-sm w-100">Send Coordination Message</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Beneficiaries &amp; Impact Records</h5>
+        {% for b in beneficiaries[:8] %}
+          <div class="py-2 border-bottom small d-flex justify-content-between">
+            <div><strong>{{ b.full_name }}</strong> ({{ b.category }})</div>
+            <span>{{ b.beneficiary_count }} helped &bull; {{ b.support_received }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No beneficiary records yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Volunteers &amp; Notifications</h5>
+        <div class="small text-muted mb-2">Active Volunteers in Boundary: <strong>{{ volunteers|length }}</strong></div>
+        {% for n in notifications[:5] %}
+          <div class="py-2 border-bottom small"><strong>{{ n.title }}</strong>: <span class="text-muted">{{ n.message }}</span></div>
+        {% else %}
+          <p class="small text-muted mb-0">No notifications yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

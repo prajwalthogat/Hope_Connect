@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+{% block title %}Mysuru AI-Assisted Donation Ecosystem{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hc-hero">
+  <div class="hc-hero-grid"></div>
+  <div class="hc-orb hc-orb-1"></div>
+  <div class="hc-orb hc-orb-2"></div>
+
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hc-pill-badge mb-3 gsap-hero">
+          <span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:#72E6C5;"></span>
+          <span>{{ t('hero_badge') }}</span>
+        </div>
+        <h1 class="display-4 fw-extrabold lh-sm mb-3 gsap-hero hc-gradient-text" style="font-weight: 800; letter-spacing: -0.03em;">
+          {{ t('hero_headline') }}
+        </h1>
+        <p class="lead text-white-50 mb-2 gsap-hero">
+          Connecting Generosity with Those in Need. {{ t('hero_sub') }}
+        </p>
+        <p class="small text-info mb-4 gsap-hero" style="opacity:0.9;">
+          {{ t('tagline') }}
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 gsap-hero mb-3">
+          <a href="{{ url_for('demo.hub') }}" class="btn btn-lg fw-bold d-inline-flex align-items-center gap-2 px-4 py-3 rounded-4 shadow-lg" style="background:linear-gradient(135deg,#72E6C5,#00BFA6);color:#0b1420;">
+            <span>&#9654; EXPERIENCE HOPECONNECT LIVE</span>
+          </a>
+          <a href="{{ url_for('donor.create_donation') if current_user.is_authenticated and current_user.role == 'donor' else url_for('auth.register', role='donor') }}" class="btn btn-hc-primary btn-lg d-inline-flex align-items-center gap-2">
+            <i data-lucide="heart-handshake" style="width:20px;height:20px;"></i>
+            <span>{{ t('btn_donate_now') }}</span>
+          </a>
+          <a href="{{ url_for('public.find_donations') }}" class="btn btn-hc-outline btn-lg d-inline-flex align-items-center gap-2">
+            <i data-lucide="map-pin" style="width:20px;height:20px;"></i>
+            <span>{{ t('btn_find_donations') }}</span>
+          </a>
+        </div>
+        <p class="small text-white-50 mb-4 gsap-hero">
+          <em>"See how one act of kindness can make a difference."</em> &bull; <a href="{{ url_for('demo.hub') }}" class="text-info fw-semibold text-decoration-none">Explore Live Demo &rarr;</a>
+        </p>
+
+        <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small text-white-50 gsap-hero">
+          <div class="d-flex align-items-center gap-2">
+            <i data-lucide="shield-check" class="text-info" style="width:18px;height:18px;"></i>
+            <span>Admin-Verified NGOs</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i data-lucide="cpu" class="text-info" style="width:18px;height:18px;"></i>
+            <span>AI Food Quality Screening</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i data-lucide="qr-code" class="text-info" style="width:18px;height:18px;"></i>
+            <span>QR Verified Handovers</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Floating Ecosystem Stage -->
+      <div class="col-lg-6 gsap-hero">
+        <div class="hc-stage-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="small fw-semibold text-white-50">MYSURU LIVE REDISTRIBUTION ENGINE</span>
+            <span class="badge rounded-pill" style="background:rgba(114,230,197,0.18);color:#72E6C5;">Asia/Kolkata &bull; INR (₹)</span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="hc-floating-chip">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <i data-lucide="utensils" style="width:18px;height:18px;color:#72E6C5;"></i>
+                  <span class="small fw-semibold text-white">Surplus Food Rescue</span>
+                </div>
+                <div class="small text-white-50">AI screening + preparation &amp; expiry safety checks</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="hc-floating-chip delay-1">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <i data-lucide="navigation" style="width:18px;height:18px;color:#00BFA6;"></i>
+                  <span class="small fw-semibold text-white">18+ Mysuru Localities</span>
+                </div>
+                <div class="small text-white-50">Vijayanagar, Kuvempunagar, Gokulam &amp; more</div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="hc-floating-chip delay-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="small text-white-50">End-to-End Traceability</div>
+                    <div class="fw-bold text-white">Submitted &rarr; AI Screened &rarr; Matched &rarr; QR Delivered &rarr; PDF Certificate</div>
+                  </div>
+                  <i data-lucide="sparkles" style="width:24px;height:24px;color:#72E6C5;"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DATABASE IMPACT STATS -->
+<section class="py-5" style="margin-top:-2.2rem;position:relative;z-index:5;">
+  <div class="container">
+    <div class="row g-3 gsap-reveal-group">
+      {% set stat_cards = [
+        ('utensils-crossed', 'Food Distributed (kg)', stats.estimated_food_waste_prevented_kg),
+        ('award', 'Donations Completed', stats.completed_donations),
+        ('building-2', 'Organizations Supported', stats.verified_organizations),
+        ('heart-handshake', 'Lives Impacted', stats.meals_distributed),
+        ('users', t('stat_active_donors'), stats.active_donors)
+      ] %}
+      {% for icon, label, val in stat_cards %}
+        <div class="col-6 col-lg gsap-reveal-item">
+          <div class="hc-card hc-stat-card p-3 h-100 text-center">
+            <div class="hc-icon-box mx-auto mb-2">
+              <i data-lucide="{{ icon }}" style="width:22px;height:22px;"></i>
+            </div>
+            <div class="fs-3 fw-bold" style="color:var(--hc-dark);" data-count-target="{{ val }}">{{ val }}</div>
+            <div class="small text-muted fw-medium">{{ label }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="text-center small text-muted mt-2 mb-0">
+      {% if stats.showing_demo %}
+        <span class="hc-demo-badge me-1">DEMO ECOSYSTEM</span> Live metrics calculated from demonstration database records. <a href="{{ url_for('demo.hub') }}" class="fw-semibold text-decoration-none" style="color:var(--hc-primary);">Explore Live Demo &rarr;</a>
+      {% else %}
+        Live counters sourced strictly from verified real registrations. <a href="{{ url_for('demo.hub') }}" class="fw-semibold text-decoration-none" style="color:var(--hc-primary);">Try Live Demo Ecosystem &rarr;</a>
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+<!-- DONATION CATEGORIES -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge rounded-pill px-3 py-2 mb-2" style="background:rgba(8,126,139,0.1);color:var(--hc-primary);">DONATION CATEGORIES</span>
+      <h2 class="fw-bold" style="color:var(--hc-dark);">Four Ways Mysuru Shares Kindness</h2>
+      <p class="text-muted mx-auto" style="max-width:620px;">Whether surplus restaurant meals, clean clothing, daily essentials, or wedding celebration food, every item is tracked transparently.</p>
+    </div>
+
+    <div class="row g-4 gsap-reveal-group">
+      {% set categories = [
+        ('utensils', t('cat_food'), 'Cooked meals, bakery items, fresh produce & packaged food with mandatory preparation, expiry & AI screening.', 'Food'),
+        ('shirt', t('cat_clothes'), 'Clean, wearable seasonal clothing sorted by size and condition for shelters and community homes.', 'Clothes'),
+        ('package', t('cat_essentials'), 'Hygiene kits, blankets, school supplies, dry rations, and household necessities.', 'Essentials'),
+        ('party-popper', t('cat_celebration'), 'Surplus food and materials from weddings, choultry events, birthdays, and festivals across Mysuru.', 'Celebration')
+      ] %}
+      {% for icon, title, desc, cat_val in categories %}
+        <div class="col-md-6 col-lg-3 gsap-reveal-item">
+          <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="hc-icon-box mb-3">
+                <i data-lucide="{{ icon }}" style="width:24px;height:24px;"></i>
+              </div>
+              <h5 class="fw-bold mb-2">{{ title }}</h5>
+              <p class="small text-muted mb-3">{{ desc }}</p>
+            </div>
+            <a href="{{ url_for('public.find_donations', category=cat_val) }}" class="small fw-semibold text-decoration-none" style="color:var(--hc-primary);">
+              Explore {{ title }} &rarr;
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge rounded-pill px-3 py-2 mb-2" style="background:rgba(0,191,166,0.12);color:var(--hc-primary);">WORKFLOW</span>
+      <h2 class="fw-bold" style="color:var(--hc-dark);">How HopeConnect Works</h2>
+    </div>
+    <div class="row g-4 gsap-reveal-group">
+      {% set steps = [
+        ('01', 'user-plus', t('how_1'), 'Create a Donor, Verified Organization, or Volunteer account tailored for Mysuru.'),
+        ('02', 'plus-circle', t('how_2'), 'Add items, pickup locality, photos, and mandatory safety metadata for food.'),
+        ('03', 'radar', t('how_3'), 'Our locality & capacity engine matches nearby admin-verified NGOs and trusts.'),
+        ('04', 'qr-code', t('how_4'), 'Verify handover via unique QR scan and download your official impact PDF certificate.')
+      ] %}
+      {% for num, icon, title, desc in steps %}
+        <div class="col-md-6 col-lg-3 gsap-reveal-item">
+          <div class="hc-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="fw-extrabold fs-4" style="color:var(--hc-secondary);">{{ num }}</span>
+              <i data-lucide="{{ icon }}" style="width:22px;height:22px;color:var(--hc-primary);"></i>
+            </div>
+            <h5 class="fw-bold mb-2">{{ title }}</h5>
+            <p class="small text-muted mb-0">{{ desc }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- MYSURU LAUNCH MAP & LOCALITIES -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <span class="badge rounded-pill px-3 py-2 mb-2" style="background:rgba(8,126,139,0.1);color:var(--hc-primary);">MYSURU LAUNCH ZONE</span>
+        <h2 class="fw-bold mb-3" style="color:var(--hc-dark);">{{ t('mysuru_title') }}</h2>
+        <p class="text-muted">
+          Residents, restaurants, hotels, supermarkets, marriage halls, event organizers, and charitable trusts across Mysuru can coordinate verified pickups with zero middlemen friction.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          {% for loc in localities %}
+            <a href="{{ url_for('public.find_donations', locality=loc.name) }}" class="badge rounded-pill text-decoration-none border px-3 py-2" style="background:#fff;color:var(--hc-text);">
+              {{ loc.name }}
+            </a>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('auth.register', role='receiver') }}" class="btn btn-hc-primary">Register Your Mysuru Organization</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="hc-card p-2">
+          <div id="mysuruLaunchMap" class="hc-map-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE AVAILABLE DONATIONS -->
+<section class="py-5 bg-white border-top">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+      <div>
+        <h3 class="fw-bold mb-1">Live Available Donations in Mysuru</h3>
+        <p class="text-muted small mb-0">Privacy-safe locality listings (private pickup addresses are shared only after verified acceptance).</p>
+      </div>
+      <a href="{{ url_for('public.find_donations') }}" class="btn btn-hc-soft btn-sm">Browse All &rarr;</a>
+    </div>
+
+    {% if recent_donations %}
+      <div class="row g-4">
+        {% for d in recent_donations %}
+          <div class="col-md-6 col-lg-4">
+            <div class="hc-card hc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge rounded-pill" style="background:rgba(8,126,139,0.12);color:var(--hc-primary);">{{ d.category }}</span>
+                  <span class="hc-status-badge status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span>
+                </div>
+                <h5 class="fw-bold mb-1">{{ d.title }}</h5>
+                <p class="small text-muted mb-2">{{ d.quantity_value|round(1) }} {{ d.quantity_unit }} &bull; {{ d.locality }}, {{ d.city }}</p>
+                {% if d.ai_assessment_status and d.category == 'Food' %}
+                  <div class="small text-muted mb-2">AI Visual Check: <strong>{{ d.ai_assessment_status }}</strong></div>
+                {% endif %}
+              </div>
+              <a href="{{ url_for('public.donation_detail', donation_id=d.id) }}" class="btn btn-hc-soft btn-sm w-100 mt-2">View Details</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="hc-card p-4 text-center">
+        <p class="mb-2 fw-semibold">No active live donations posted right now.</p>
+        <p class="small text-muted mb-3">Be the first Mysuru donor to post surplus food, clothing, or essentials today.</p>
+        <a href="{{ url_for('auth.register', role='donor') }}" class="btn btn-hc-primary btn-sm">Create First Donation</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- APPROVED TESTIMONIALS ONLY -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h3 class="fw-bold">Verified Mysuru Community Voices</h3>
+      <p class="text-muted small">Only authentic feedback approved by HopeConnect administrators is displayed.</p>
+    </div>
+    {% if testimonials %}
+      <div class="row g-4">
+        {% for rev in testimonials %}
+          <div class="col-md-4">
+            <div class="hc-card p-4 h-100">
+              <div class="text-warning mb-2">{% for _ in range(rev.rating) %}&#9733;{% endfor %}</div>
+              <p class="small mb-3">"{{ rev.comment }}"</p>
+              <div class="fw-bold small">{{ rev.user.full_name }}</div>
+              <div class="text-muted" style="font-size:0.78rem;">{{ rev.role_label }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="hc-card p-4 text-center text-muted small">
+        Community testimonials will appear here once verified users complete donations and share approved feedback.
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const locs = [
+      {% for loc in localities %}
+        { name: {{ loc.name|tojson }}, city: {{ loc.city|tojson }}, pincode: {{ (loc.pincode or '')|tojson }}, latitude: {{ loc.latitude }}, longitude: {{ loc.longitude }} }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+    window.initMysuruMap("mysuruLaunchMap", { showMysuruLaunchCircle: true, localities: locs, zoom: 12 });
+  });
+</script>
+{% endblock %}

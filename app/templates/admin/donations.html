@@ -1,0 +1,94 @@
+{% extends 'admin/_admin_layout.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block admin_body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold mb-0">{{ page_title }}</h2>
+    <p class="small text-muted mb-0">Approve, reject, assign to orphanages/NGOs, and track donation statuses.</p>
+  </div>
+</div>
+
+<form method="GET" class="hc-card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6"><input name="q" value="{{ q_text }}" class="form-control" placeholder="Search by reference code, title, or locality..."></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="All">All Statuses</option>
+        {% for st in all_statuses %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-hc-primary">Filter</button></div>
+  </div>
+</form>
+
+<div class="hc-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="small text-muted">
+        <tr><th>Donation</th><th>Donor &amp; Location</th><th>Assigned Org / Receiver</th><th>Status</th><th>Assign &amp; Moderate</th></tr>
+      </thead>
+      <tbody>
+        {% for d in donations %}
+          <tr>
+            <td>
+              <strong>{{ d.title }}</strong>
+              {% if d.is_demo %}<span class="hc-demo-badge ms-1">DEMO</span>{% endif %}
+              <div class="small text-muted">{{ d.reference_code }} &bull; {{ d.category }} ({{ d.quantity_value|round(1) }} {{ d.quantity_unit }})</div>
+            </td>
+            <td class="small">{{ d.donor.display_name }}<br><span class="text-muted">{{ d.locality }}, {{ d.city }}</span></td>
+            <td class="small">
+              {% if d.assigned_organization %}
+                <strong>{{ d.assigned_organization.organization_name }}</strong>
+              {% elif d.accepted_receiver %}
+                <strong>{{ d.accepted_receiver.organization_name }}</strong>
+              {% else %}
+                <span class="text-muted">Unassigned</span>
+              {% endif %}
+            </td>
+            <td><span class="hc-status-badge status-{{ d.status|lower|replace(' ', '-') }}">{{ d.status }}</span></td>
+            <td>
+              <div class="d-flex flex-column gap-1">
+                {% if d.status in ('Submitted', 'Pending', 'Under Review', 'Approved') %}
+                  <form method="POST" action="{{ url_for('admin.moderate_donation', donation_id=d.id) }}" class="d-flex gap-1">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button name="action" value="approve" class="btn btn-sm btn-hc-primary">Approve</button>
+                    <button name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                  </form>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('admin.assign_donation', donation_id=d.id) }}" class="d-flex gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <select name="organization_id" class="form-select form-select-sm" style="max-width:190px;" required>
+                    <option value="">Assign Organization...</option>
+                    {% for o in organizations %}
+                      <option value="{{ o.id }}" {% if d.assigned_organization_id == o.id %}selected{% endif %}>{{ o.organization_name }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="btn btn-sm btn-hc-soft">Assign</button>
+                </form>
+
+                <form method="POST" action="{{ url_for('admin.update_donation_status', donation_id=d.id) }}" class="d-flex gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <select name="status" class="form-select form-select-sm" style="max-width:190px;">
+                    {% for st in ['Pending', 'Approved', 'Assigned', 'Pickup Scheduled', 'In Transit', 'Delivered', 'Completed', 'Rejected'] %}
+                      <option value="{{ st }}" {% if d.status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="btn btn-sm btn-outline-secondary">Update</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted small">No donations found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagination.pages > 1 %}
+    <nav class="mt-3"><ul class="pagination pagination-sm justify-content-end mb-0">{% for p in pagination.iter_pages() %}{% if p %}<li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for(request.endpoint, page=p, q=q_text, status=status_filter) }}">{{ p }}</a></li>{% endif %}{% endfor %}</ul></nav>
+  {% endif %}
+</div>
+{% endblock %}

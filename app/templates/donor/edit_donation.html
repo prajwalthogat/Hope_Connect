@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Edit Donation {{ donation.reference_code }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="hc-card p-4 p-md-5">
+        <h3 class="fw-bold mb-3">Edit Donation ({{ donation.reference_code }})</h3>
+        <datalist id="editLocalities">
+          {% for loc in localities %}<option value="{{ loc.name }}">{{ loc.name }}</option>{% endfor %}
+        </datalist>
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-4">{{ form.category.label(class="form-label small fw-semibold") }}{{ form.category(class="form-select") }}</div>
+            <div class="col-md-8">{{ form.title.label(class="form-label small fw-semibold") }}{{ form.title(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.quantity_value.label(class="form-label small fw-semibold") }}{{ form.quantity_value(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.quantity_unit.label(class="form-label small fw-semibold") }}{{ form.quantity_unit(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.estimated_portions.label(class="form-label small fw-semibold") }}{{ form.estimated_portions(class="form-control") }}</div>
+            <div class="col-12">{{ form.description.label(class="form-label small fw-semibold") }}{{ form.description(class="form-control", rows="3") }}</div>
+            <div class="col-12">{{ form.pickup_address.label(class="form-label small fw-semibold") }}{{ form.pickup_address(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.city.label(class="form-label small fw-semibold") }}{{ form.city(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.locality.label(class="form-label small fw-semibold") }}{{ form.locality(class="form-control", list="editLocalities") }}</div>
+            <div class="col-md-4">{{ form.pincode.label(class="form-label small fw-semibold") }}{{ form.pincode(class="form-control") }}</div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-hc-primary">Save Changes</button>
+            <a href="{{ url_for('donor.track_donation', donation_id=donation.id) }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

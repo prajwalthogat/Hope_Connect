@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Volunteer Profile{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Volunteer Profile &amp; Preferences</h5>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="profile">
+          <div class="mb-2"><label class="form-label small fw-semibold">Full Name</label><input name="full_name" class="form-control" value="{{ current_user.full_name }}"></div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Phone (+91)</label><input name="phone" class="form-control" value="{{ current_user.phone }}"></div>
+          <div class="mb-2"><label class="form-label small fw-semibold">Locality</label><input name="locality" class="form-control" value="{{ volunteer.locality }}"></div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label small fw-semibold">Vehicle</label><input name="vehicle_type" class="form-control" value="{{ volunteer.vehicle_type }}"></div>
+            <div class="col-6"><label class="form-label small fw-semibold">Radius (km)</label><input type="number" step="0.5" name="service_radius_km" class="form-control" value="{{ volunteer.service_radius_km }}"></div>
+          </div>
+          <div class="d-flex flex-wrap gap-3 mb-3 small">
+            <label><input type="checkbox" name="in_app_enabled" {% if pref.in_app_enabled %}checked{% endif %}> In-App</label>
+            <label><input type="checkbox" name="email_enabled" {% if pref.email_enabled %}checked{% endif %}> Email</label>
+            <label><input type="checkbox" name="sms_enabled" {% if pref.sms_enabled %}checked{% endif %}> SMS</label>
+            <label><input type="checkbox" name="whatsapp_enabled" {% if pref.whatsapp_enabled %}checked{% endif %}> WhatsApp</label>
+          </div>
+          <button class="btn btn-hc-primary btn-sm">Save Profile</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="hc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Share Volunteer Experience</h5>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="review">
+          <div class="mb-2"><select name="rating" class="form-select"><option value="5">5 - Excellent</option><option value="4">4 - Very Good</option><option value="3">3 - Good</option></select></div>
+          <div class="mb-3"><textarea name="comment" class="form-control" rows="2" placeholder="Share your Mysuru volunteering experience..."></textarea></div>
+          <button class="btn btn-hc-soft btn-sm">Submit Feedback</button>
+        </form>
+      </div>
+      <div class="hc-card p-4">
+        <h5 class="fw-bold mb-3">Alerts</h5>
+        {% for n in notifications %}
+          <div class="py-2 border-bottom small"><strong>{{ n.title }}</strong><div class="text-muted">{{ n.message }}</div></div>
+        {% else %}
+          <p class="small text-muted mb-0">No notifications yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
