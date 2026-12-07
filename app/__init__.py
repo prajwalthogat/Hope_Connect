@@ -125,7 +125,12 @@ def create_app(config_name: str | None = None) -> Flask:
             db.session.rollback()
         except Exception:
             pass
-        return render_template("errors/500.html"), 500
+        raw_msg = str(err)
+        # Never leak DB connection strings or passwords in error display
+        if "://" in raw_msg:
+            raw_msg = "Database connection or schema error. Check DATABASE_URL and Vercel logs."
+        error_hint = f"{type(err).__name__}: {raw_msg[:180]}"
+        return render_template("errors/500.html", error_hint=error_hint), 500
 
     # Logging (stdout on serverless/read-only hosts, rotating file locally)
     if not flask_app.testing:
@@ -141,20 +146,40 @@ def create_app(config_name: str | None = None) -> Flask:
             flask_app.logger.addHandler(handler)
         flask_app.logger.setLevel(logging.INFO)
 
-    # Auto-initialize tables & seed localities/demo on hosted WSGI boot if DB is empty
+    flask_app._db_ready = False
+
+    def _ensure_db_ready():
+        if flask_app.testing or flask_app._db_ready:
+            return
+        for key in ("INSTANCE_PATH", "PUBLIC_UPLOAD_FOLDER", "PRIVATE_UPLOAD_FOLDER", "QR_FOLDER", "CERTIFICATE_FOLDER", "LOG_FOLDER"):
+            Path(flask_app.config[key]).mkdir(parents=True, exist_ok=True)
+        inspector = inspect(db.engine)
+        if not inspector.has_table("users"):
+            db.create_all()
+            seed_mysuru_localities()
+            from app.services.demo_seed_service import ensure_demo_admin
+            ensure_demo_admin()
+            if not (os.getenv("VERCEL") or os.getenv("VERCEL_ENV")) and os.getenv("AUTO_SEED_DEMO", "True").lower() == "true":
+                from app.services.demo_seed_service import seed_demo_data
+                seed_demo_data()
+        flask_app._db_ready = True
+
+    @flask_app.before_request
+    def ensure_db_on_request():
+        if not flask_app.testing and not flask_app._db_ready:
+            try:
+                _ensure_db_ready()
+            except Exception as exc:
+                try:
+                    db.session.rollback()
+                except Exception:
+                    pass
+                flask_app.logger.exception("DB init on request failed: %s", exc)
+
     if not flask_app.testing:
         with flask_app.app_context():
             try:
-                inspector = inspect(db.engine)
-                if not inspector.has_table("users"):
-                    db.create_all()
-                    seed_mysuru_localities()
-                    from app.services.demo_seed_service import ensure_demo_admin
-                    ensure_demo_admin()
-                    # On non-Vercel hosts, seed full demo dataset on boot; on Vercel, /demo seeds lazily on demand for <1s cold start
-                    if not os.getenv("VERCEL") and os.getenv("AUTO_SEED_DEMO", "True").lower() == "true":
-                        from app.services.demo_seed_service import seed_demo_data
-                        seed_demo_data()
+                _ensure_db_ready()
             except Exception as exc:
                 try:
                     db.session.rollback()

@@ -8,7 +8,8 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
-WRITABLE_ROOT = (Path(tempfile.gettempdir()) / "hopeconnect") if IS_VERCEL else BASE_DIR
+IS_READONLY_HOST = IS_VERCEL or (not os.access(BASE_DIR, os.W_OK))
+WRITABLE_ROOT = (Path(tempfile.gettempdir()) / "hopeconnect") if IS_READONLY_HOST else BASE_DIR
 
 
 def _normalize_db_url(raw_url: str | None) -> str:
