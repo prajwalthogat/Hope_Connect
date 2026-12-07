@@ -14,12 +14,16 @@ flask_app = create_app(os.getenv("FLASK_ENV", "production"))
 
 
 class VercelPathFixMiddleware:
-    """Normalize PATH_INFO when Vercel rewrites '/' to '/api/index'."""
+    """Ensure clean PATH_INFO and SCRIPT_NAME under Vercel @vercel/python."""
 
     def __init__(self, wsgi_app):
         self.wsgi_app = wsgi_app
 
     def __call__(self, environ, start_response):
+        script_name = environ.get("SCRIPT_NAME", "")
+        if script_name in ("/api/index", "/api/index.py"):
+            environ["SCRIPT_NAME"] = ""
+
         path = environ.get("PATH_INFO", "/")
         if path in ("/api/index", "/api/index.py", ""):
             orig = (
@@ -32,6 +36,8 @@ class VercelPathFixMiddleware:
             if orig_path in ("/api/index", "/api/index.py", ""):
                 orig_path = "/"
             environ["PATH_INFO"] = orig_path
+        elif path.startswith("/api/index/"):
+            environ["PATH_INFO"] = path[len("/api/index"):]
         return self.wsgi_app(environ, start_response)
 
 
