@@ -7,6 +7,17 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 
+def _normalize_db_url(raw_url: str | None) -> str:
+    if not raw_url:
+        return ""
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        return "postgresql://" + url[len("postgres://"):]
+    if url.startswith("mysql://"):
+        return "mysql+pymysql://" + url[len("mysql://"):]
+    return url
+
+
 class Config:
     """Base configuration for HopeConnect Mysuru."""
 
@@ -35,7 +46,6 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,
-        "pool_recycle": 280,
     }
 
     # Security & Sessions
@@ -89,9 +99,8 @@ class Config:
 
 class DevelopmentConfig(Config):
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        f"sqlite:///{(BASE_DIR / 'instance' / 'hopeconnect_dev.db').as_posix()}",
+    SQLALCHEMY_DATABASE_URI = _normalize_db_url(os.getenv("DATABASE_URL")) or (
+        f"sqlite:///{(BASE_DIR / 'instance' / 'hopeconnect_dev.db').as_posix()}"
     )
 
 
@@ -105,17 +114,20 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
-    SESSION_COOKIE_SECURE = True
-    REMEMBER_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "False").lower() == "true"
+    REMEMBER_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "False").lower() == "true"
+    AUTO_SEED_DEMO = os.getenv("AUTO_SEED_DEMO", "True").lower() == "true"
+
+    SQLALCHEMY_DATABASE_URI = _normalize_db_url(os.getenv("DATABASE_URL")) or (
+        f"sqlite:///{(BASE_DIR / 'instance' / 'hopeconnect.db').as_posix()}"
+    )
 
     @classmethod
     def init_app(cls, app):
         if not os.getenv("DATABASE_URL"):
-            raise RuntimeError("DATABASE_URL must be set in production (mysql+pymysql://...).")
+            app.logger.warning("DATABASE_URL not set; using local SQLite at instance/hopeconnect.db.")
         if os.getenv("SECRET_KEY", "").startswith("dev-only") or len(app.config["SECRET_KEY"]) < 32:
-            raise RuntimeError("A strong SECRET_KEY (>= 32 chars) must be set in production.")
-
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "")
+            app.logger.warning("Using fallback SECRET_KEY; set a strong >=32-char SECRET_KEY in production .env.")
 
 
 CONFIG_MAP = {

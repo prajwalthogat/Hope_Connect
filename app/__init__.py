@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 from flask import Flask, render_template, session, g
 from flask_login import current_user
+from sqlalchemy import inspect
+from werkzeug.middleware.proxy_fix import ProxyFix
 from config import CONFIG_MAP
 from app.extensions import db, migrate, login_manager, csrf, mail, limiter
 from app.services.i18n_service import translate
@@ -19,6 +21,9 @@ def create_app(config_name: str | None = None) -> Flask:
     flask_app.config.from_object(cfg_cls)
     if hasattr(cfg_cls, "init_app"):
         cfg_cls.init_app(flask_app)
+
+    # Respect reverse proxy headers (Render, Railway, Nginx, Cloudflare)
+    flask_app.wsgi_app = ProxyFix(flask_app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
     # Ensure required directories exist
     for key in ("INSTANCE_PATH", "PUBLIC_UPLOAD_FOLDER", "PRIVATE_UPLOAD_FOLDER", "QR_FOLDER", "CERTIFICATE_FOLDER", "LOG_FOLDER"):
@@ -78,11 +83,14 @@ def create_app(config_name: str | None = None) -> Flask:
     def inject_globals():
         lang = getattr(g, "lang", "en")
         unread_count = 0
-        if current_user.is_authenticated:
-            from app.models.operations import Notification
-            unread_count = Notification.query.filter_by(
-                user_id=current_user.id, channel="in_app", is_read=False
-            ).count()
+        try:
+            if current_user.is_authenticated:
+                from app.models.operations import Notification
+                unread_count = Notification.query.filter_by(
+                    user_id=current_user.id, channel="in_app", is_read=False
+                ).count()
+        except Exception:
+            unread_count = 0
 
         def t(key: str, default: str | None = None) -> str:
             return translate(key, lang=lang, default=default)
@@ -108,8 +116,12 @@ def create_app(config_name: str | None = None) -> Flask:
         return render_template("errors/429.html"), 429
 
     @flask_app.errorhandler(500)
-    def server_error(_e):
-        db.session.rollback()
+    def server_error(err):
+        flask_app.logger.exception("Unhandled 500 error: %s", err)
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
         return render_template("errors/500.html"), 500
 
     # Rotating file logging
@@ -121,6 +133,24 @@ def create_app(config_name: str | None = None) -> Flask:
         if not flask_app.logger.handlers:
             flask_app.logger.addHandler(handler)
         flask_app.logger.setLevel(logging.INFO)
+
+    # Auto-initialize tables & seed localities/demo on hosted WSGI boot if DB is empty
+    if not flask_app.testing:
+        with flask_app.app_context():
+            try:
+                inspector = inspect(db.engine)
+                if not inspector.has_table("users"):
+                    db.create_all()
+                    seed_mysuru_localities()
+                    if os.getenv("AUTO_SEED_DEMO", "True").lower() == "true":
+                        from app.services.demo_seed_service import seed_demo_data
+                        seed_demo_data()
+            except Exception as exc:
+                try:
+                    db.session.rollback()
+                except Exception:
+                    pass
+                flask_app.logger.warning("Startup DB auto-init skipped or deferred: %s", exc)
 
     # CLI commands
     @flask_app.cli.command("init-db")
