@@ -1,4 +1,5 @@
 from datetime import timedelta
+from werkzeug.security import generate_password_hash
 from app.extensions import db
 from app.models.user import AdminProfile, Donor, Organization, Receiver, User, Volunteer, utcnow
 from app.models.donation import Donation, DonationRequest, DonationTracking, PickupDetail
@@ -137,6 +138,8 @@ def seed_demo_data() -> dict:
         return {"status": "already_seeded", "donors": 50, "organizations": 25, "donations": 100}
 
     now = utcnow()
+    # Compute shared demo password hash once for fast serverless cold-start seeding
+    demo_pw_hash = generate_password_hash("Demo@123")
     created_donors: list[Donor] = []
 
     # 1. Seed 50 Demo Donors
@@ -158,11 +161,11 @@ def seed_demo_data() -> dict:
                 role="donor",
                 full_name=full_name,
                 phone=f"+9190001{idx:05d}",
+                password_hash=demo_pw_hash,
                 is_email_verified=True,
                 is_demo=True,
                 created_at=now - timedelta(days=max(1, 60 - idx)),
             )
-            u.set_password("Demo@123")
             db.session.add(u)
             db.session.flush()
             db.session.add(NotificationPreference(user_id=u.id))
@@ -202,11 +205,11 @@ def seed_demo_data() -> dict:
                     role="receiver",
                     full_name=contact,
                     phone=phone,
+                    password_hash=demo_pw_hash,
                     is_email_verified=True,
                     is_demo=True,
                     created_at=now - timedelta(days=45 - idx),
                 )
-                ru.set_password("Demo@123")
                 db.session.add(ru)
                 db.session.flush()
                 db.session.add(NotificationPreference(user_id=ru.id))
@@ -432,10 +435,10 @@ def seed_demo_data() -> dict:
             role="volunteer",
             full_name="Raghavendra M (Demo Volunteer)",
             phone="+919000300001",
+            password_hash=demo_pw_hash,
             is_email_verified=True,
             is_demo=True,
         )
-        vol_u.set_password("Demo@123")
         db.session.add(vol_u)
         db.session.flush()
         db.session.add(NotificationPreference(user_id=vol_u.id))
@@ -480,7 +483,6 @@ def seed_demo_data() -> dict:
                     status="assigned" if is_assigned else "scheduled",
                 )
             )
-            ensure_qr_for_donation(d)
 
     completed_demo_for_vol = [
         d for d in created_donations if d.status == "Completed" and d.accepted_receiver_id
@@ -499,15 +501,6 @@ def seed_demo_data() -> dict:
                 status="delivered",
             )
             db.session.add(p_done)
-
-    # Generate PDF Certificates for Rahul Sharma's completed demo donations
-    rahul_completed = Donation.query.filter_by(donor_id=rahul_donor.id, status="Completed", is_demo=True).all()
-    for rc_don in rahul_completed:
-        if not rc_don.certificate:
-            try:
-                get_or_generate_certificate(rc_don)
-            except Exception:
-                pass
 
     # 7. Seed 50+ Demo Notifications across Admin, Donors, Receivers, NGOs, and Volunteers
     if Notification.query.filter_by(is_demo=True).count() < 50:

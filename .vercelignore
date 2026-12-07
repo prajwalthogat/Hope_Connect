@@ -1,0 +1,10 @@
+instance/
+logs/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.db
+*.sqlite3
+tests/
+backups/
+.env

@@ -1,10 +1,14 @@
 import os
+import tempfile
 from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
+
+IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+WRITABLE_ROOT = (Path(tempfile.gettempdir()) / "hopeconnect") if IS_VERCEL else BASE_DIR
 
 
 def _normalize_db_url(raw_url: str | None) -> str:
@@ -58,14 +62,14 @@ class Config:
     REMEMBER_COOKIE_DURATION = timedelta(days=7)
     PERMANENT_SESSION_LIFETIME = timedelta(hours=12)
 
-    # Uploads
+    # Uploads (uses /tmp on read-only serverless hosts like Vercel)
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH_MB", "10")) * 1024 * 1024
-    INSTANCE_PATH = BASE_DIR / "instance"
+    INSTANCE_PATH = WRITABLE_ROOT / "instance"
     PUBLIC_UPLOAD_FOLDER = INSTANCE_PATH / "uploads" / "public"
     PRIVATE_UPLOAD_FOLDER = INSTANCE_PATH / "uploads" / "private"
     QR_FOLDER = INSTANCE_PATH / "qr_codes"
     CERTIFICATE_FOLDER = INSTANCE_PATH / "certificates"
-    LOG_FOLDER = BASE_DIR / "logs"
+    LOG_FOLDER = WRITABLE_ROOT / "logs"
 
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
     ALLOWED_DOC_EXTENSIONS = {"pdf", "png", "jpg", "jpeg"}
@@ -119,7 +123,7 @@ class ProductionConfig(Config):
     AUTO_SEED_DEMO = os.getenv("AUTO_SEED_DEMO", "True").lower() == "true"
 
     SQLALCHEMY_DATABASE_URI = _normalize_db_url(os.getenv("DATABASE_URL")) or (
-        f"sqlite:///{(BASE_DIR / 'instance' / 'hopeconnect.db').as_posix()}"
+        f"sqlite:///{(WRITABLE_ROOT / 'instance' / 'hopeconnect.db').as_posix()}"
     )
 
     @classmethod

@@ -25,9 +25,12 @@ def create_app(config_name: str | None = None) -> Flask:
     # Respect reverse proxy headers (Render, Railway, Nginx, Cloudflare)
     flask_app.wsgi_app = ProxyFix(flask_app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
-    # Ensure required directories exist
+    # Ensure required directories exist (gracefully handle read-only filesystems)
     for key in ("INSTANCE_PATH", "PUBLIC_UPLOAD_FOLDER", "PRIVATE_UPLOAD_FOLDER", "QR_FOLDER", "CERTIFICATE_FOLDER", "LOG_FOLDER"):
-        Path(flask_app.config[key]).mkdir(parents=True, exist_ok=True)
+        try:
+            Path(flask_app.config[key]).mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
 
     # Initialize extensions
     db.init_app(flask_app)
@@ -124,11 +127,15 @@ def create_app(config_name: str | None = None) -> Flask:
             pass
         return render_template("errors/500.html"), 500
 
-    # Rotating file logging
+    # Logging (stdout on serverless/read-only hosts, rotating file locally)
     if not flask_app.testing:
-        log_file = Path(flask_app.config["LOG_FOLDER"]) / "hopeconnect.log"
-        handler = RotatingFileHandler(log_file, maxBytes=2 * 1024 * 1024, backupCount=5, encoding="utf-8")
-        handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
+        formatter = logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+        try:
+            log_file = Path(flask_app.config["LOG_FOLDER"]) / "hopeconnect.log"
+            handler = RotatingFileHandler(log_file, maxBytes=2 * 1024 * 1024, backupCount=5, encoding="utf-8")
+        except OSError:
+            handler = logging.StreamHandler()
+        handler.setFormatter(formatter)
         handler.setLevel(logging.INFO)
         if not flask_app.logger.handlers:
             flask_app.logger.addHandler(handler)
@@ -142,7 +149,10 @@ def create_app(config_name: str | None = None) -> Flask:
                 if not inspector.has_table("users"):
                     db.create_all()
                     seed_mysuru_localities()
-                    if os.getenv("AUTO_SEED_DEMO", "True").lower() == "true":
+                    from app.services.demo_seed_service import ensure_demo_admin
+                    ensure_demo_admin()
+                    # On non-Vercel hosts, seed full demo dataset on boot; on Vercel, /demo seeds lazily on demand for <1s cold start
+                    if not os.getenv("VERCEL") and os.getenv("AUTO_SEED_DEMO", "True").lower() == "true":
                         from app.services.demo_seed_service import seed_demo_data
                         seed_demo_data()
             except Exception as exc:
